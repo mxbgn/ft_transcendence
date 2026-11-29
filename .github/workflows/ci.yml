@@ -9,12 +9,16 @@ on:
 jobs:
   build-check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Placeholder Test Step
-        run: |
-          echo "No stack or tests defined yet. Pipeline structure is active!"
-          # Later, replace this step with your actual test commands (e.g., npm test, pytest, etc.)
+      - name: Prepare .env from .env.example
+        run: cp .env.example .env
+
+      - name: Run Compose script
+        run: ./tests/compose.sh
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose -f compose.yaml logs --tail=100 || true
