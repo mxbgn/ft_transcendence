@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
+import { setupSwagger } from '../src/swagger.config';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -13,6 +14,7 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    setupSwagger(app);
     await app.init();
   });
 
@@ -21,6 +23,36 @@ describe('AppController (e2e)', () => {
       .get('/')
       .expect(200)
       .expect('Hello World!');
+  });
+
+  it('/api/docs (GET)', () => {
+    return request(app.getHttpServer()).get('/api/docs').expect(200);
+  });
+
+  it('/api/docs-json (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200)
+      .expect('Content-Type', /json/);
+  });
+
+  it('OpenAPI contains the hello endpoint', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+
+    expect(response.body).toHaveProperty('paths./hello.get');
+  });
+
+  it('OpenAPI contains the hello response schema', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+
+    expect(response.body).toHaveProperty(
+      'components.schemas.HelloResponseDto.properties.message.type',
+      'string',
+    );
   });
 
   afterEach(async () => {

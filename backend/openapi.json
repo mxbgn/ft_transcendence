@@ -1,0 +1,78 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Greeting returned successfully",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return a greeting",
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/hello": {
+      "get": {
+        "operationId": "HelloController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Greeting returned successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelloResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return a greeting message",
+        "tags": [
+          "Hello"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Task Marketplace API",
+    "description": "API documentation for ft_transcendence",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HelloResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Hello from NestJS!!!"
+          },
+          "language": {
+            "type": "string",
+            "example": "English"
+          }
+        },
+        "required": [
+          "message",
+          "language"
+        ]
+      }
+    }
+  }
+}
