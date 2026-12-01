@@ -97,7 +97,7 @@ ft_transcendence/
 ├── tests/                        # Playwright end-to-end and race tests (PM)
 ├── docs/                         # decisions, API conventions, database diagram
 ├── .github/workflows/            # CI (PM)
-├── docker-compose.yml            # db, backend, nginx
+├── compose.yaml                  # db, backend, nginx
 ├── .env.example                  # every variable, no real secrets (.env is git-ignored)
 ├── Makefile                      # make = start everything
 ├── ARCHITECTURE.md
