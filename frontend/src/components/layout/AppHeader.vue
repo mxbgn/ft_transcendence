@@ -8,7 +8,7 @@ const auth = useAuthStore();
 
 async function onLogout() {
   await auth.logout();
-  await router.push('/login');
+  await router.replace('/login');
 }
 </script>
 <template>
