@@ -6,7 +6,7 @@ const status = ref('checking…');
 onMounted(async () => {
   try {
     const res = await fetch('/api/hello');
-    status.value = res.ok ? (await res.json()).status : `error ${res.status}`;
+    status.value = res.ok ? (await res.json()).message : `error ${res.status}`;
   } catch {
     status.value = 'unreachable';
   }
