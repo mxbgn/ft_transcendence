@@ -19,10 +19,7 @@ describe('AppController (e2e)', () => {
   });
 
   it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+    return request(app.getHttpServer()).get('/').expect(200).expect('Hello World!');
   });
 
   it('/api/docs (GET)', () => {
@@ -37,17 +34,13 @@ describe('AppController (e2e)', () => {
   });
 
   it('OpenAPI contains the hello endpoint', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/api/docs-json')
-      .expect(200);
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
 
     expect(response.body).toHaveProperty('paths./hello.get');
   });
 
   it('OpenAPI contains the hello response schema', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/api/docs-json')
-      .expect(200);
+    const response = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
 
     expect(response.body).toHaveProperty(
       'components.schemas.HelloResponseDto.properties.message.type',
