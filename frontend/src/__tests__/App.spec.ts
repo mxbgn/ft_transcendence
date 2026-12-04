@@ -1,11 +1,60 @@
-import { describe, it, expect } from 'vitest';
-
-import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { mount, flushPromises } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import App from '../App.vue';
+import router from '@/router';
+import { useAuthStore } from '@/stores/auth';
+import * as api from '@/api/mock';
+import type { User } from '@/api/types';
+
+vi.mock('@/api/mock');
+
+const ana: User = {
+  id: 7,
+  email: 'ana@example.com',
+  displayName: 'Ana',
+  avatarUrl: null,
+  balance: { available: 1000, held: 0 },
+};
 
 describe('App', () => {
-  it('mounts renders properly', () => {
-    const wrapper = mount(App);
-    expect(wrapper.text()).toContain('You did it!');
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('shows the header with login links when logged out', async () => {
+    vi.mocked(api.me).mockRejectedValue({ statusCode: 401 });
+    const pinia = createPinia();
+    setActivePinia(pinia);
+
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [pinia, router] },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Task Marketplace');
+    expect(wrapper.text()).toContain('Log in');
+    expect(wrapper.text()).toContain('Sign up');
+  });
+
+  it('shows the user name and balance when logged in', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useAuthStore().user = ana;
+
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [pinia, router] },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Ana');
+    expect(wrapper.text()).toContain('1000 credits');
+    expect(wrapper.text()).toContain('Log out');
   });
 });
