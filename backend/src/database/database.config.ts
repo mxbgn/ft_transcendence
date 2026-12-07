@@ -7,13 +7,7 @@ export function databaseConfig(): TypeOrmModuleOptions {
     loadEnvFile('../.env');
   }
 
-  const requiredVariables = [
-    'DB_HOST',
-    'DB_PORT',
-    'DB_USER',
-    'DB_PASSWORD',
-    'DB_NAME',
-  ];
+  const requiredVariables = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
 
   for (const variable of requiredVariables) {
     if (!process.env[variable]?.trim()) {
