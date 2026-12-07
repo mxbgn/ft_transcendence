@@ -17,7 +17,7 @@ export function databaseConfig(): TypeOrmModuleOptions {
 
   for (const variable of requiredVariables) {
     if (!process.env[variable]?.trim()) {
-      throw new Error(`Missing enviromental variable: ${variable}`);
+      throw new Error(`Missing enviroment variable: ${variable}`);
     }
   }
 
@@ -30,7 +30,7 @@ export function databaseConfig(): TypeOrmModuleOptions {
   return {
     type: 'postgres',
     host: process.env.DB_HOST,
-    port,
+    port: port,
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
