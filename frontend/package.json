@@ -13,9 +13,8 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint .",
     "lint:eslint": "eslint . --cache",
-    "format": "prettier --write --experimental-cli src/",
     "lint:prettier": "prettier --check .",
-    "fix": "prettier --write ."
+    "fix": "oxlint . --fix && eslint . --fix && prettier --write ."
   },
   "dependencies": {
     "@lucide/vue": "^1.83.0",

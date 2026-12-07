@@ -9,7 +9,6 @@
     "build": "nest build",
     "openapi:generate": "npm run build && node dist/generate-openapi.js",
     "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
@@ -23,7 +22,7 @@
     "lint:oxlint": "oxlint --type-aware src/ test/",
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier --check .",
-    "fix": "prettier --write ."
+    "fix": "oxlint --type-aware --fix src/ test/ && eslint . --fix && prettier --write ."
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
