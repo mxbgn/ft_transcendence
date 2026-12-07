@@ -1,9 +1,4 @@
-import {
-  Controller,
-  Get,
-  Header,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Controller, Get, Header, ServiceUnavailableException } from '@nestjs/common';
 import { AppService } from './app.service';
 import {
   ApiOperation,
