@@ -1,4 +1,4 @@
-eimport { Check, Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Check, Column, Entity, PrimaryGeneratedColumn } from "typeorm";
 
 // PostgreSQL INTEGER is a signed 32-bit value.
 const MAX_BALANCE = 2_147_483_647;
