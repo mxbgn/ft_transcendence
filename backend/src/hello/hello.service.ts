@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HelloEntity } from './hello.entity';
+import { CreateHelloDto } from './dto/create-hello.dto';
 
 @Injectable()
 export class HelloService {
@@ -15,7 +16,13 @@ export class HelloService {
       language: 'English',
     };
   }
+
   async findAll(): Promise<HelloEntity[]> {
     return this.helloRepository.find();
+  }
+
+  async create(dto: CreateHelloDto): Promise<HelloEntity> {
+    const greeting = this.helloRepository.create(dto);
+    return this.helloRepository.save(greeting);
   }
 }

@@ -356,3 +356,234 @@ Results:
 - TypeORM translates repository operations into database queries.
 - Controllers should delegate database operations to services.
 - Adding a dependency may require updating existing unit tests.
+
+## 4. Creating Records and Request Validation
+
+### Install validation dependencies
+
+From the `backend` directory:
+
+```bash
+npm install class-validator class-transformer
+```
+
+These are runtime application dependencies used for validating incoming requests.
+
+- `class-validator` provides validation decorators.
+- `class-transformer` converts plain JavaScript objects into class instances.
+
+### Define the request DTO
+
+File: `backend/src/hello/dto/create-hello.dto.ts`
+
+```typescript
+import { IsString, IsNotEmpty } from 'class-validator';
+
+export class CreateHelloDto {
+  @IsString()
+  @IsNotEmpty()
+  message: string;
+
+  @IsString()
+  @IsNotEmpty()
+  language: string;
+}
+```
+
+The DTO defines the expected incoming data and its validation rules.
+
+Unlike the entity, the DTO does not contain an `id` property because PostgreSQL generates the primary key automatically.
+
+TypeScript property types provide compile-time type checking, while validation decorators define runtime validation rules.
+
+### Implement the service method
+
+File: `backend/src/hello/hello.service.ts`
+
+```typescript
+async create(dto: CreateHelloDto): Promise<HelloEntity> {
+  const greeting = this.helloRepository.create(dto);
+  return this.helloRepository.save(greeting);
+}
+```
+
+The two repository operations have different responsibilities:
+
+- `create()` constructs an entity instance in memory without executing a database query.
+- `save()` persists the new entity in PostgreSQL and returns the saved entity, including its generated primary key.
+
+### Implement the POST endpoint
+
+File: `backend/src/hello/hello.controller.ts`
+
+```typescript
+@Post('messages')
+async create(
+  @Body(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  )
+  dto: CreateHelloDto,
+): Promise<HelloEntity> {
+  return this.helloService.create(dto);
+}
+```
+
+- `@Post()` registers the POST endpoint.
+- `@Body()` extracts the incoming request body.
+- `ValidationPipe` validates the request against the DTO.
+- `whitelist` restricts accepted properties to those with validation decorators.
+- `forbidNonWhitelisted` rejects unexpected properties instead of silently removing them.
+- `transform` converts the incoming object into a DTO instance.
+
+Validation is currently configured at the endpoint level.
+
+Invalid requests are rejected before the controller method executes.
+
+### Create a record
+
+Start the backend using the demonstration database:
+
+```bash
+DB_NAME=transcendence_demo npm run start:dev
+```
+
+From a second terminal:
+
+```bash
+curl -i -X POST http://localhost:3000/hello/messages \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"Hello from PostgreSQL!","language":"English"}'
+```
+
+Observed response: `201 Created`.
+
+```json
+{
+  "id": 1,
+  "message": "Hello from PostgreSQL!",
+  "language": "English"
+}
+```
+
+The generated ID may differ if the database already contains records or its sequence has advanced.
+
+### Retrieve the stored record
+
+```bash
+curl -i http://localhost:3000/hello/messages
+```
+
+Observed response: `200 OK`.
+
+```json
+[
+  {
+    "id": 1,
+    "message": "Hello from PostgreSQL!",
+    "language": "English"
+  }
+]
+```
+
+The GET endpoint has now been verified with both an empty and a populated database table.
+
+### Verify directly in PostgreSQL
+
+```bash
+docker compose exec db psql -U transcendence -d transcendence_demo -c 'SELECT * FROM hello_message;'
+```
+
+Observed result:
+
+```text
+ id |        message         | language
+----+------------------------+----------
+  1 | Hello from PostgreSQL! | English
+(1 row)
+```
+
+This independently confirms that the record was stored in PostgreSQL.
+
+### Test invalid property types
+
+```bash
+curl -i -X POST http://localhost:3000/hello/messages \
+  -H 'Content-Type: application/json' \
+  -d '{"message":123,"language":"English"}'
+```
+
+Observed response: `400 Bad Request`.
+
+```json
+{
+  "message": ["message must be a string"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+The error message is generated automatically by class-validator.
+
+### Test unexpected properties
+
+```bash
+curl -i -X POST http://localhost:3000/hello/messages \
+  -H 'Content-Type: application/json' \
+  -d '{"id":99,"message":"Hello!","language":"English"}'
+```
+
+Observed response: `400 Bad Request`.
+
+```json
+{
+  "message": ["property id should not exist"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+This prevents clients from assigning properties that are not permitted by the DTO.
+
+The demonstration currently uses NestJS's default validation error response format.
+
+### Verification
+
+From the `backend` directory:
+
+```bash
+npm run fix
+npm run lint
+npm test
+DB_NAME=transcendence_demo npm run test:e2e
+npm audit --omit=dev
+```
+
+Results at this milestone:
+
+- POST request: 201 Created.
+- GET request: 200 OK with stored data.
+- Direct PostgreSQL inspection: record confirmed.
+- Invalid property type: 400 Bad Request.
+- Unexpected property: 400 Bad Request.
+- Unit tests: 5 passed.
+- Existing E2E tests: 6 passed.
+- Oxlint: 0 warnings and 0 errors.
+- ESLint: passed.
+- Prettier: passed.
+- Production dependency audit: 0 vulnerabilities.
+
+Dedicated automated CRUD tests remain pending.
+
+### Key lessons
+
+- DTOs describe incoming data, while entities describe stored data.
+- TypeScript types alone do not validate HTTP requests.
+- Validation must happen before invalid data reaches application logic.
+- Creating an entity instance is different from saving it to the database.
+- PostgreSQL generates primary keys automatically.
+- CRUD operations do not require new migrations.
+- API responses and direct SQL queries can be used together to verify database operations.

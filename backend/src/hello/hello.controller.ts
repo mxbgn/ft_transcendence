@@ -1,8 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Post, Body, ValidationPipe } from '@nestjs/common';
 import { HelloService } from './hello.service';
 import { ApiOperation, ApiOkResponse } from '@nestjs/swagger';
 import { HelloResponseDto } from './dto/hello-response.dto';
 import { HelloEntity } from './hello.entity';
+import { CreateHelloDto } from './dto/create-hello.dto';
 
 @Controller('hello')
 export class HelloController {
@@ -31,5 +32,19 @@ export class HelloController {
   @ApiOperation({ summary: 'Retrieve all stored greetings' })
   async findAll(): Promise<HelloEntity[]> {
     return this.helloService.findAll();
+  }
+
+  @Post('messages')
+  async create(
+    @Body(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    )
+    dto: CreateHelloDto,
+  ): Promise<HelloEntity> {
+    return this.helloService.create(dto);
   }
 }
