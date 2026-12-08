@@ -7,6 +7,10 @@ export function databaseConfig(): TypeOrmModuleOptions {
     loadEnvFile('../.env');
   }
 
+  if (process.env.DB_NAME !== 'transcendence_demo') {
+	throw new Error('Demo branch must use transcendence_demo database');
+  }
+
   const requiredVariables = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
 
   for (const variable of requiredVariables) {
