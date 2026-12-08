@@ -35,6 +35,11 @@ See HelloController and HelloResponseDto for examples.
 Swagger decorators describe the API contract.
 They do not replace runtime validation or authorization.
 
+PostgreSQL must be running before generating the OpenAPI contract,
+because the generation script initializes AppModule and its database
+dependencies. See [Database Setup](../backend/database.md) for
+instructions on starting PostgreSQL.
+
 ## Generating the OpenAPI specification
 
 From the repository root:

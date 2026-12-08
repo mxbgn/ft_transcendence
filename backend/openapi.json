@@ -23,6 +23,40 @@
         ]
       }
     },
+    "/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Database is available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database is unavailable"
+          }
+        },
+        "summary": "Check database health",
+        "tags": [
+          "App"
+        ]
+      }
+    },
     "/hello": {
       "get": {
         "operationId": "HelloController_getHello",
