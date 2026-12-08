@@ -3,6 +3,7 @@ import { setActivePinia, createPinia } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
 import * as api from '@/api/mock';
 import type { User } from '@/api/types';
+import { ApiError } from '@/api/client';
 
 vi.mock('@/api/mock');
 
@@ -63,11 +64,11 @@ describe('auth store', () => {
 
   it('login error is passed through and user stays null', async () => {
     const auth = useAuthStore();
-    vi.mocked(api.login).mockRejectedValue({ statusCode: 401 });
+    vi.mocked(api.login).mockRejectedValue(new ApiError(401, 'Invalid email or password'));
 
-    await expect(auth.login({ email: 'ana@example.com', password: 'wrong' })).rejects.toEqual({
-      statusCode: 401,
-    });
+    await expect(auth.login({ email: 'ana@example.com', password: 'wrong' })).rejects.toMatchObject(
+      { status: 401 },
+    );
 
     expect(auth.user).toBeNull();
     expect(auth.isLoggedIn).toBe(false);
@@ -76,7 +77,7 @@ describe('auth store', () => {
   it('fetchMe failure sets the user to null without throwing', async () => {
     const auth = useAuthStore();
     auth.user = ana;
-    vi.mocked(api.me).mockRejectedValue({ statusCode: 401 });
+    vi.mocked(api.me).mockRejectedValue(new ApiError(401, 'Unauthorized'));
 
     await auth.fetchMe();
 

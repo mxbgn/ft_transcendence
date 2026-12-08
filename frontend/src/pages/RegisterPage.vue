@@ -9,6 +9,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { ApiError } from '@/api/client';
+import type { RegisterForm } from '@/api/schemas';
 
 const { handleSubmit, isSubmitting, setFieldError } = useForm({
   validationSchema: toTypedSchema(registerSchema),
@@ -27,9 +29,12 @@ const onSubmit = handleSubmit(async (values) => {
     const redirect = route.query.redirect;
     await router.replace(typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/');
   } catch (err) {
-    const status = (err as { statusCode?: number }).statusCode;
-    if (status === 409) {
+    if (err instanceof ApiError && err.status === 409) {
       setFieldError('email', 'This email is already registered');
+    } else if (err instanceof ApiError && err.status === 400 && err.errors?.length) {
+      for (const fieldError of err.errors) {
+        setFieldError(fieldError.field as keyof RegisterForm, fieldError.message);
+      }
     } else {
       serverError.value = 'Something went wrong. Please try again.';
     }
