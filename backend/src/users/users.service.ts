@@ -1,5 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { NotFoundException } from '@nestjs/common';
+import { 
+  Injectable,
+  NotFoundException,
+  } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity.js';
@@ -12,8 +14,14 @@ export class UsersService {
   ) {}
 
   //Create
-  createUser(email: string): Promise<User> {       //async means the method returns a Promise, allowing asynchronous database operations
-    const user = this.userRepository.create({ email });  //create() creates a new User entity object in memory
+  createUser(input: {
+    email: string;
+    passwordHash: string;
+    displayName: string;
+    firstName?: string;
+    lastName?: string;
+  }): Promise<User> {
+    const user = this.userRepository.create(input);  //create() creates a new User entity object in memory
     return this.userRepository.save(user);               //save() sends the data to PostgreSQL through TypeORM
   }                                                      //The method returns a Promise resolving to the saved user
 
@@ -22,7 +30,7 @@ export class UsersService {
     return this.userRepository.find();
   }
 
-  findById(id: string): Promise<User> {
+  findById(id: number): Promise<User | null> {
     return this.userRepository.findOneBy({ id });
   }
 
@@ -31,7 +39,7 @@ export class UsersService {
   }
 
   //Update
-  async updateUser(id: string, email: string): Promise<User> {
+  async updateUser(id: number, email: string): Promise<User> {
     const user = await this.userRepository.findOneBy({ id });
 
     if (user === null) {
@@ -43,7 +51,7 @@ export class UsersService {
   }
 
   //Delete
-  async deleteUser(id: string): Promise<void> {
+  async deleteUser(id: number): Promise<void> {
     const result = await this.userRepository.delete(id);
 
     if (result.affected === 0) {

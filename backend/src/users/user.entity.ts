@@ -8,23 +8,29 @@ import {
 @Entity('users')						//@Entity()	Defines the database table
 export class User {
 	@PrimaryGeneratedColumn()			//Generates a unique ID by postgreSQL
-	id: string;
+	id: number;
 
-	@Column({unique: true})				//Defines a database column
+	@Column({unique: true})
 	email: string;
 
 	@Column()
 	passwordHash: string;
 
-	@Column()
-	firstName: string;
+	@Column({ type: 'varchar', nullable: true })
+	firstName: string | null;
+
+	@Column({ type: 'varchar', nullable: true })
+	lastName: string | null;
 
 	@Column()
-	lastName: string;
-
-	@Column({ nullable: true })
 	displayName: string;
 
 	@CreateDateColumn()					//Automatically stores creation time
 	createdAt: Date;
+
+	@Column('int', { array: true, default: '{}' })
+	offeredTaskIds: number[];
+
+	@Column('int', { array: true, default: '{}' })
+	acceptedTaskIds: number[];
 }
