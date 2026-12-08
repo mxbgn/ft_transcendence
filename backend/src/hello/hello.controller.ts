@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { HelloService } from './hello.service';
 import { ApiOperation, ApiOkResponse } from '@nestjs/swagger';
 import { HelloResponseDto } from './dto/hello-response.dto';
+import { HelloEntity } from './hello.entity';
 
 @Controller('hello')
 export class HelloController {
@@ -24,5 +25,11 @@ export class HelloController {
   })
   getHello(): HelloResponseDto {
     return this.helloService.getMessage();
+  }
+
+  @Get('messages')
+  @ApiOperation({ summary: 'Retrieve all stored greetings' })
+  async findAll(): Promise<HelloEntity[]> {
+    return this.helloService.findAll();
   }
 }

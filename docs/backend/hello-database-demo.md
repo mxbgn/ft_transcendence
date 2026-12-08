@@ -122,6 +122,10 @@ The `.js` extension is used because the migration CLI works with compiled JavaSc
 
 ### Generate the migration
 
+**Important:** If you are using the completed demo branch, the migration files already exist. Skip migration generation and proceed to the execution step.
+
+The following command demonstrates how to generate a migration when introducing a new entity or modifying an existing entity.
+
 From the `backend` directory:
 
 ```bash
@@ -191,3 +195,164 @@ The table exists, but no records have been inserted yet.
 - The migration history tracks which migrations have already been executed.
 - Creating a table and inserting records are separate operations.
 - Normal CRUD operations do not require new migrations.
+
+## 3. Repository Integration and GET Endpoint
+
+### Register the repository
+
+File: `backend/src/hello/hello.module.ts`
+
+Add the entity to the module imports:
+
+```typescript
+imports: [TypeOrmModule.forFeature([HelloEntity])],
+```
+
+`TypeOrmModule.forFeature()` registers the repository associated with `HelloEntity` and makes it available for dependency injection within the module.
+
+It uses the existing database connection. It does not create another connection or database table.
+
+### Inject the repository
+
+File: `backend/src/hello/hello.service.ts`
+
+```typescript
+constructor(
+  @InjectRepository(HelloEntity)
+  private readonly helloRepository: Repository<HelloEntity>,
+) {}
+```
+
+- `@InjectRepository()` tells NestJS which repository to inject.
+- `Repository<HelloEntity>` provides database operations for the Hello entity.
+- NestJS manages the dependency instead of requiring us to instantiate it manually.
+
+### Retrieve records
+
+Add the following method to `HelloService`:
+
+```typescript
+async findAll(): Promise<HelloEntity[]> {
+  return this.helloRepository.find();
+}
+```
+
+The repository's `find()` method retrieves all records from the associated table.
+
+It performs the equivalent of:
+
+```sql
+SELECT * FROM hello_message;
+```
+
+### Expose the HTTP endpoint
+
+File: `backend/src/hello/hello.controller.ts`
+
+```typescript
+@Get('messages')
+@ApiOperation({ summary: 'Retrieve all stored greetings' })
+async findAll(): Promise<HelloEntity[]> {
+  return this.helloService.findAll();
+}
+```
+
+The existing `GET /hello` endpoint remains unchanged to preserve compatibility with the frontend.
+
+The new endpoint is `GET /hello/messages`.
+
+### Request flow
+
+```text
+HTTP request
+    |
+    v
+HelloController
+    |
+    v
+HelloService
+    |
+    v
+TypeORM Repository
+    |
+    v
+PostgreSQL
+```
+
+The controller handles HTTP requests, the service handles application logic, and the repository handles database operations.
+
+### Start and verify the application
+
+From the `backend` directory:
+
+```bash
+DB_NAME=transcendence_demo npm run start:dev
+```
+
+From a second terminal:
+
+```bash
+curl -i http://localhost:3000/hello/messages
+```
+
+Expected response for an empty table:
+
+```http
+HTTP/1.1 200 OK
+
+[]
+```
+
+### Update existing unit tests
+
+Introducing repository injection adds a new dependency to `HelloService`.
+
+The service unit test replaces the real repository with a mock:
+
+```typescript
+{
+  provide: getRepositoryToken(HelloEntity),
+  useValue: {},
+},
+```
+
+The controller unit test replaces the real service with a mock:
+
+```typescript
+{
+  provide: HelloService,
+  useValue: {},
+},
+```
+
+These mocks allow the existing initialization tests to run without connecting to PostgreSQL.
+
+Dedicated tests for CRUD behavior will be added later.
+
+### Verification
+
+From the `backend` directory:
+
+```bash
+npm run fix
+npm run lint
+npm test
+DB_NAME=transcendence_demo npm run test:e2e
+```
+
+Results:
+
+- Manual GET request: 200 OK.
+- Unit tests: 5 passed.
+- Existing E2E tests: 6 passed.
+- Oxlint: 0 warnings and 0 errors.
+- ESLint: passed.
+- Prettier: passed.
+
+### Key lessons
+
+- Repository registration and injection are separate operations.
+- Dependency injection allows components to be tested independently.
+- TypeORM translates repository operations into database queries.
+- Controllers should delegate database operations to services.
+- Adding a dependency may require updating existing unit tests.
