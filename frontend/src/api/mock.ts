@@ -1,4 +1,5 @@
 import type { LoginBody, RegisterBody, User } from './types';
+import { ApiError } from './client';
 
 let currentUser: User | null = null;
 
@@ -6,8 +7,7 @@ const wait = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function register(body: RegisterBody): Promise<User> {
   await wait();
-  if (body.email === 'taken@example.com')
-    throw { statusCode: 409, message: 'Email already registered' };
+  if (body.email === 'taken@example.com') throw new ApiError(409, 'Email already registered');
   currentUser = {
     id: 7,
     email: body.email,
@@ -20,8 +20,7 @@ export async function register(body: RegisterBody): Promise<User> {
 
 export async function login(body: LoginBody): Promise<User> {
   await wait();
-  if (body.password !== 'secret123')
-    throw { statusCode: 401, message: 'Invalid email or password' };
+  if (body.password !== 'secret123') throw new ApiError(401, 'Invalid email or password');
   currentUser = {
     id: 7,
     email: body.email,
@@ -39,6 +38,6 @@ export async function logout(): Promise<void> {
 
 export async function me(): Promise<User> {
   await wait(100);
-  if (!currentUser) throw { statusCode: 401, message: 'Unauthorized' };
+  if (!currentUser) throw new ApiError(401, 'Unauthorized');
   return currentUser;
 }

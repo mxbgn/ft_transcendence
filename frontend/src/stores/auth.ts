@@ -28,5 +28,9 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { user, isLoggedIn, register, login, logout, fetchMe };
+  function clearSession() {
+    user.value = null;
+  }
+
+  return { user, isLoggedIn, register, login, logout, fetchMe, clearSession };
 });
