@@ -1449,3 +1449,155 @@ For this demonstration, error responses are documented by status code and descri
 
 No database schema changes or migrations were required for this milestone.
 
+## 10. Schema Evolution and Migration Rollback
+
+As applications evolve, existing database tables may require new columns or other structural changes. TypeORM migrations allow us to apply these changes in a controlled and reproducible way.
+
+### 10.1 Modify the entity
+
+We added a new property to `HelloEntity`:
+
+```typescript
+@Column({ default: false })
+isFormal: boolean;
+```
+
+The property represents whether a greeting is formal. Existing records receive `false` when the migration is applied.
+
+### 10.2 Generate the second migration
+
+From `backend/`:
+
+```bash
+DB_NAME=transcendence_demo npm run migration:generate -- src/database/migrations/AddIsFormalToHelloMessages
+```
+
+TypeORM compares the entity definition with the current database schema and generates the necessary SQL.
+
+The generated migration contains:
+
+**up():**
+
+```sql
+ALTER TABLE "hello_message"
+ADD "isFormal" boolean NOT NULL DEFAULT false;
+```
+
+**down():**
+
+```sql
+ALTER TABLE "hello_message"
+DROP COLUMN "isFormal";
+```
+
+Always inspect generated migrations before executing them.
+
+This migration is already included in the demonstration branch. Teammates using the completed branch do not need to generate it again.
+
+### 10.3 Apply the migration
+
+From `backend/`:
+
+```bash
+DB_NAME=transcendence_demo npm run migration:run
+```
+
+Inspect the records from the repository root:
+
+```bash
+docker compose exec db psql -U transcendence -d transcendence_demo -c "SELECT * FROM hello_message;"
+```
+
+The existing records were preserved:
+
+| id | message | language | isFormal |
+|---|---|---|---|
+| 3 | Hello | English | false |
+| 4 | Hallo | German | false |
+
+### 10.4 Revert the migration
+
+From `backend/`:
+
+```bash
+DB_NAME=transcendence_demo npm run migration:revert
+```
+
+TypeORM executes the latest applied migration's `down()` method and removes its entry from the migration history.
+
+The original records remain, but the `isFormal` column is removed.
+
+**Important:** Reverting a migration does not revert the entity definition or delete the migration source file. The application and database schema may temporarily become incompatible.
+
+Dropping a column also permanently removes the values stored in that column.
+
+### 10.5 Reapply the migration
+
+```bash
+DB_NAME=transcendence_demo npm run migration:run
+```
+
+The column is restored, and the original records receive the default value again.
+
+### 10.6 Update the API contract
+
+The new property also requires changes to:
+
+- `CreateHelloDto`: optional boolean with a documented default of `false`.
+- `UpdateHelloDto`: optional boolean without a default.
+- `HelloMessageResponseDto`: required boolean.
+- `HelloService.updateById()`: explicitly handles updates to the new property.
+
+The other repository operations require no changes.
+
+When updating boolean properties, check against `undefined` rather than truthiness:
+
+```typescript
+if (dto.isFormal !== undefined) {
+  greeting.isFormal = dto.isFormal;
+}
+```
+
+This allows both `true` and `false` to be assigned while preserving the existing value when the property is omitted.
+
+The original static `/hello` endpoint remains unchanged.
+
+### 10.7 Regenerate the OpenAPI contract
+
+```bash
+DB_NAME=transcendence_demo npm run openapi:generate
+```
+
+The generated contract now includes the new boolean property in all three affected DTO schemas.
+
+### 10.8 Verification
+
+The following functionality was verified manually:
+
+| Operation | Expected result |
+|---|---|
+| GET existing records | Original records preserved |
+| POST without isFormal | Default false |
+| POST with isFormal: true | Stored as true |
+| PATCH with true | Updated successfully |
+| PATCH with false | Updated successfully |
+| PATCH without isFormal | Existing value preserved |
+| PATCH with a string | 400 Bad Request |
+| PATCH with null | 400 Bad Request |
+| Migration rollback | Original schema restored |
+| Migration reapplication | New column restored |
+
+Temporary API test records were deleted after verification.
+
+The existing build, formatting, linting, unit tests and E2E tests were also checked.
+
+### Key lessons
+
+- Entity definitions describe the desired database schema.
+- Migrations apply structural database changes.
+- Migration history tracks which migrations have been executed.
+- DTOs define and validate the API contract.
+- Schema changes do not necessarily require rewriting every CRUD operation.
+- Migration rollback does not guarantee recovery of deleted data.
+- Database schema and API contract changes must remain consistent.
+

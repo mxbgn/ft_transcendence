@@ -10,4 +10,7 @@ export class HelloEntity {
 
   @Column()
   language: string;
+
+  @Column({ default: false })
+  isFormal: boolean;
 }

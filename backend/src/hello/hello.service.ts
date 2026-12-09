@@ -38,7 +38,7 @@ export class HelloService {
   }
 
   async updateById(id: number, dto: UpdateHelloDto) {
-    if (dto.message === undefined && dto.language === undefined) {
+    if (dto.message === undefined && dto.language === undefined && dto.isFormal === undefined) {
       throw new BadRequestException('At least one property must be provided');
     }
     const greeting = await this.findById(id);
@@ -47,7 +47,14 @@ export class HelloService {
       greeting.message = dto.message;
     }
 
-    if (dto.language !== undefined) greeting.language = dto.language;
+    if (dto.language !== undefined) {
+      greeting.language = dto.language;
+    }
+
+    if (dto.isFormal !== undefined) {
+      greeting.isFormal = dto.isFormal;
+    }
+
     return this.helloRepository.save(greeting);
   }
 

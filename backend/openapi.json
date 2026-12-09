@@ -289,12 +289,17 @@
           "id": {
             "type": "number",
             "example": 2
+          },
+          "isFormal": {
+            "type": "boolean",
+            "example": false
           }
         },
         "required": [
           "message",
           "language",
-          "id"
+          "id",
+          "isFormal"
         ]
       },
       "CreateHelloDto": {
@@ -309,6 +314,12 @@
             "type": "string",
             "description": "The language of the greeting",
             "example": "English"
+          },
+          "isFormal": {
+            "type": "boolean",
+            "description": "Whether the greeting is formal",
+            "example": true,
+            "default": false
           }
         },
         "required": [
@@ -328,6 +339,11 @@
             "type": "string",
             "description": "Language of the greeting",
             "example": "English"
+          },
+          "isFormal": {
+            "type": "boolean",
+            "description": "Whether the greeting is formal",
+            "example": true
           }
         }
       }

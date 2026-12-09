@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsBoolean, ValidateIf } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateHelloDto {
   @ApiProperty({
@@ -17,4 +17,13 @@ export class CreateHelloDto {
   @IsString()
   @IsNotEmpty()
   language: string;
+
+  @ApiPropertyOptional({
+    description: 'Whether the greeting is formal',
+    example: true,
+    default: false,
+  })
+  @IsBoolean()
+  @ValidateIf((_, value) => value !== undefined)
+  isFormal?: boolean;
 }
