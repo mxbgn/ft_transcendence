@@ -9,6 +9,115 @@ Demonstrate how NestJS, TypeORM, PostgreSQL, and migrations work together throug
 
 This branch is for educational purposes and must not be merged into `develop`.
 
+## Quick Start for Teammates
+
+This branch contains the completed CRUD implementation,
+database migrations, validation and Swagger documentation.
+
+The numbered sections below describe the implementation
+chronologically. Earlier code examples represent intermediate
+stages rather than the final implementation.
+
+### 1. Switch to the demonstration branch
+
+From the repository root:
+
+```bash
+git fetch origin
+git switch demo/hello-database
+git pull --ff-only origin demo/hello-database
+```
+
+### 2. Prepare the environment
+
+Requirements:
+
+- Docker running
+- Node.js 24
+- npm
+
+If `.env` does not already exist, create it:
+
+```bash
+cp .env.example .env
+```
+
+Do not overwrite an existing `.env` file.
+
+### 3. Start PostgreSQL
+
+From the repository root:
+
+```bash
+docker compose up -d --wait db
+```
+
+### 4. Create the isolated database
+
+```bash
+docker compose exec db psql -U transcendence -d postgres -c "CREATE DATABASE transcendence_demo;"
+```
+
+Skip this command if the demonstration database already exists.
+Adjust the PostgreSQL username if your environment uses a
+different DB_USER.
+
+### 5. Install backend dependencies
+
+```bash
+cd backend
+npm ci
+```
+
+### 6. Apply existing migrations
+
+```bash
+DB_NAME=transcendence_demo npm run migration:run
+DB_NAME=transcendence_demo npm run migration:show
+```
+
+Both migrations should be marked as executed.
+
+Do not generate new migrations during initial setup.
+The required migration files are already committed.
+
+### 7. Start the backend
+
+```bash
+DB_NAME=transcendence_demo npm run start:dev
+```
+
+### 8. Explore the API
+
+Open Swagger UI:
+
+http://localhost:3000/api/docs
+
+Available CRUD endpoints:
+
+| Method | Endpoint            |
+| ------ | ------------------- |
+| POST   | /hello/messages     |
+| GET    | /hello/messages     |
+| GET    | /hello/messages/:id |
+| PATCH  | /hello/messages/:id |
+| DELETE | /hello/messages/:id |
+
+Example request body for POST:
+
+```json
+{
+  "message": "Hello",
+  "language": "English",
+  "isFormal": false
+}
+```
+
+Use the ID returned by POST when testing GET, PATCH and DELETE.
+
+All demonstration database operations must use
+`transcendence_demo`. The main project database remains separate.
+
 ## 1. Database Isolation
 
 ### Why?
@@ -44,8 +153,8 @@ Both `transcendence` and `transcendence_demo` should appear.
 In `backend/src/database/database.config.ts`, add the following check after loading the environment variables:
 
 ```typescript
-if (process.env.DB_NAME !== 'transcendence_demo') {
-  throw new Error('Demo branch must use transcendence_demo database');
+if (process.env.DB_NAME !== "transcendence_demo") {
+  throw new Error("Demo branch must use transcendence_demo database");
 }
 ```
 
@@ -82,9 +191,9 @@ Demo branch must use transcendence_demo database
 File: `backend/src/hello/hello.entity.ts`
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
-@Entity('hello_message')
+@Entity("hello_message")
 export class HelloEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -170,11 +279,11 @@ docker compose exec db psql -U transcendence -d transcendence_demo -c '\d hello_
 
 Expected columns:
 
-| Column | PostgreSQL type | Nullable |
-| --- | --- | --- |
-| id | integer | No |
-| message | character varying | No |
-| language | character varying | No |
+| Column   | PostgreSQL type   | Nullable |
+| -------- | ----------------- | -------- |
+| id       | integer           | No       |
+| message  | character varying | No       |
+| language | character varying | No       |
 
 The `id` column is the primary key and uses a sequence to generate values automatically.
 
@@ -327,8 +436,6 @@ The controller unit test replaces the real service with a mock:
 
 These mocks allow the existing initialization tests to run without connecting to PostgreSQL.
 
-Dedicated tests for CRUD behavior will be added later.
-
 ### Verification
 
 From the `backend` directory:
@@ -377,7 +484,7 @@ These are runtime application dependencies used for validating incoming requests
 File: `backend/src/hello/dto/create-hello.dto.ts`
 
 ```typescript
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty } from "class-validator";
 
 export class CreateHelloDto {
   @IsString()
@@ -576,8 +683,6 @@ Results at this milestone:
 - Prettier: passed.
 - Production dependency audit: 0 vulnerabilities.
 
-Dedicated automated CRUD tests remain pending.
-
 ### Key lessons
 
 - DTOs describe incoming data, while entities describe stored data.
@@ -610,10 +715,10 @@ The `NotFoundException` class is imported from `@nestjs/common`.
 
 ### Repository methods
 
-| Method | Return value |
-|---|---|
-| `find()` | Array of all records |
-| `findBy({ id })` | Array of matching records |
+| Method              | Return value              |
+| ------------------- | ------------------------- |
+| `find()`            | Array of all records      |
+| `findBy({ id })`    | Array of matching records |
 | `findOneBy({ id })` | A single entity or `null` |
 
 The `findOneBy()` method performs the equivalent of:
@@ -708,11 +813,11 @@ The invalid parameter is rejected before the service executes a database query.
 
 ### Understanding different errors
 
-| Error | Meaning |
-|---|---|
-| 404 — Cannot GET /messages/1 | The requested HTTP route does not exist. |
+| Error                                | Meaning                                             |
+| ------------------------------------ | --------------------------------------------------- |
+| 404 — Cannot GET /messages/1         | The requested HTTP route does not exist.            |
 | 404 — Greeting with ID 999 not found | The route exists, but the database record does not. |
-| 400 — Validation failed | The supplied parameter is invalid. |
+| 400 — Validation failed              | The supplied parameter is invalid.                  |
 
 ### Verification
 
@@ -736,8 +841,6 @@ Results:
 - ESLint: passed.
 - Prettier: passed.
 
-Dedicated automated CRUD tests remain pending.
-
 ### Key lessons
 
 - Dynamic route parameters identify specific resources.
@@ -755,7 +858,7 @@ Dedicated automated CRUD tests remain pending.
 File: `backend/src/hello/dto/update-hello.dto.ts`
 
 ```typescript
-import { IsString, IsNotEmpty, ValidateIf } from 'class-validator';
+import { IsString, IsNotEmpty, ValidateIf } from "class-validator";
 
 export class UpdateHelloDto {
   @ValidateIf((_, value) => value !== undefined)
@@ -817,9 +920,9 @@ Reusing `findById()` avoids duplicating the logic for handling nonexistent recor
 
 ### Understanding save() and update()
 
-| Method | Return value |
-|---|---|
-| `save(entity)` | Saved entity |
+| Method                      | Return value |
+| --------------------------- | ------------ |
+| `save(entity)`              | Saved entity |
 | `update(criteria, changes)` | UpdateResult |
 
 For this demonstration, we use `save()` because we already retrieved the entity and want to return its updated representation.
@@ -903,13 +1006,13 @@ Use an existing record's ID when reproducing these examples.
 
 The following requests were tested:
 
-| Request body | ID | Observed status |
-|---|---|---|
-| `{}` | 2 | 400 Bad Request |
-| `{"message":123}` | 2 | 400 Bad Request |
-| `{"language":null}` | 2 | 400 Bad Request |
-| `{"id":99}` | 2 | 400 Bad Request |
-| `{"message":"Hallo"}` | 999 | 404 Not Found |
+| Request body          | ID  | Observed status |
+| --------------------- | --- | --------------- |
+| `{}`                  | 2   | 400 Bad Request |
+| `{"message":123}`     | 2   | 400 Bad Request |
+| `{"language":null}`   | 2   | 400 Bad Request |
+| `{"id":99}`           | 2   | 400 Bad Request |
+| `{"message":"Hallo"}` | 999 | 404 Not Found   |
 
 Example of an empty update:
 
@@ -990,8 +1093,6 @@ npm test
 DB_NAME=transcendence_demo npm run test:e2e
 ```
 
-Dedicated automated CRUD tests remain pending.
-
 ### Key lessons
 
 - PATCH supports partial resource updates.
@@ -1023,10 +1124,10 @@ The repository's `delete()` method executes a database deletion and returns a `D
 
 The `affected` property indicates how many records were affected by the operation.
 
-| Situation | Affected records |
-|---|---|
-| Record exists | 1 |
-| Record does not exist | 0 |
+| Situation             | Affected records |
+| --------------------- | ---------------- |
+| Record exists         | 1                |
+| Record does not exist | 0                |
 
 If no record was deleted, the service throws `NotFoundException`.
 
@@ -1105,13 +1206,13 @@ Observed response: `404 Not Found`.
 
 The following requests were tested:
 
-| Request | Observed status |
-|---|---|
-| DELETE /hello/messages/33 | 404 Not Found |
-| DELETE /hello/messages/1 (existing record) | 204 No Content |
-| GET /hello/messages/1 (after deletion) | 404 Not Found |
-| DELETE /hello/messages/1 (repeated deletion) | 404 Not Found |
-| DELETE /hello/messages/abc | 400 Bad Request |
+| Request                                      | Observed status |
+| -------------------------------------------- | --------------- |
+| DELETE /hello/messages/33                    | 404 Not Found   |
+| DELETE /hello/messages/1 (existing record)   | 204 No Content  |
+| GET /hello/messages/1 (after deletion)       | 404 Not Found   |
+| DELETE /hello/messages/1 (repeated deletion) | 404 Not Found   |
+| DELETE /hello/messages/abc                   | 400 Bad Request |
 
 Repeated deletion leaves the database in the same state, even though the response status changes from 204 to 404.
 
@@ -1153,8 +1254,6 @@ Results:
 - Manual DELETE verification: passed.
 - PostgreSQL inspection: passed.
 
-Dedicated automated CRUD tests remain pending.
-
 ### Key lessons
 
 - Repository deletion does not require retrieving the entity first.
@@ -1167,18 +1266,17 @@ Dedicated automated CRUD tests remain pending.
 
 All CRUD operations have now been implemented and manually verified.
 
-| Operation | HTTP method | Endpoint | Success status |
-|---|---|---|---|
-| Create | POST | /hello/messages | 201 |
-| Read all | GET | /hello/messages | 200 |
-| Read one | GET | /hello/messages/:id | 200 |
-| Update | PATCH | /hello/messages/:id | 200 |
-| Delete | DELETE | /hello/messages/:id | 204 |
+| Operation | HTTP method | Endpoint            | Success status |
+| --------- | ----------- | ------------------- | -------------- |
+| Create    | POST        | /hello/messages     | 201            |
+| Read all  | GET         | /hello/messages     | 200            |
+| Read one  | GET         | /hello/messages/:id | 200            |
+| Update    | PATCH       | /hello/messages/:id | 200            |
+| Delete    | DELETE      | /hello/messages/:id | 204            |
 
 The original GET /hello endpoint remains unchanged to preserve compatibility with the existing frontend.
 
 All database operations use the isolated `transcendence_demo` database.
-
 
 ## 8. Centralizing Request Validation
 
@@ -1210,11 +1308,11 @@ app.useGlobalPipes(
 
 Configuration options:
 
-| Option | Purpose |
-|---|---|
-| whitelist | Removes properties without validation decorators when they are not otherwise rejected |
-| forbidNonWhitelisted | Rejects unexpected properties instead of silently removing them |
-| transform | Transforms incoming plain objects into DTO instances where applicable |
+| Option               | Purpose                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| whitelist            | Removes properties without validation decorators when they are not otherwise rejected |
+| forbidNonWhitelisted | Rejects unexpected properties instead of silently removing them                       |
+| transform            | Transforms incoming plain objects into DTO instances where applicable                 |
 
 ### Simplify the controller
 
@@ -1270,13 +1368,13 @@ A shared application configuration function could eliminate this remaining dupli
 
 ### Validation responsibilities
 
-| Layer | Responsibility |
-|---|---|
-| DTO | Defines acceptable input properties and values |
-| ValidationPipe | Executes request validation |
-| ParseIntPipe | Validates and converts numeric URL parameters |
-| Service | Enforces application rules and handles nonexistent records |
-| Database | Enforces database constraints |
+| Layer          | Responsibility                                             |
+| -------------- | ---------------------------------------------------------- |
+| DTO            | Defines acceptable input properties and values             |
+| ValidationPipe | Executes request validation                                |
+| ParseIntPipe   | Validates and converts numeric URL parameters              |
+| Service        | Enforces application rules and handles nonexistent records |
+| Database       | Enforces database constraints                              |
 
 These layers complement each other rather than replace each other.
 
@@ -1284,12 +1382,12 @@ These layers complement each other rather than replace each other.
 
 The following requests were tested:
 
-| Method | Request body | Observed status |
-|---|---|---|
-| POST | `{"message":123,"language":"English"}` | 400 |
-| PATCH | `{"language":null}` | 400 |
-| PATCH | `{"id":99}` | 400 |
-| PATCH | `{"message":"Hallo!"}` | 200 |
+| Method | Request body                           | Observed status |
+| ------ | -------------------------------------- | --------------- |
+| POST   | `{"message":123,"language":"English"}` | 400             |
+| PATCH  | `{"language":null}`                    | 400             |
+| PATCH  | `{"id":99}`                            | 400             |
+| PATCH  | `{"message":"Hallo!"}`                 | 200             |
 
 The successful PATCH returned:
 
@@ -1318,8 +1416,6 @@ The real Task Marketplace application defines its own error response conventions
 - Unit tests: 5/5 passed.
 - Existing E2E tests: 6/6 passed.
 - Manual validation tests: 4/4 passed.
-
-Dedicated automated CRUD tests remain pending.
 
 ### Key lessons
 
@@ -1350,8 +1446,8 @@ Swagger decorators describe the API contract, while `class-validator` decorators
 Created `src/hello/dto/hello-message-response.dto.ts`:
 
 ```typescript
-import { ApiProperty } from '@nestjs/swagger';
-import { HelloResponseDto } from './hello-response.dto';
+import { ApiProperty } from "@nestjs/swagger";
+import { HelloResponseDto } from "./hello-response.dto";
 
 export class HelloMessageResponseDto extends HelloResponseDto {
   @ApiProperty({ example: 2 })
@@ -1369,24 +1465,24 @@ The response DTO documents the returned structure. It does not automatically tra
 
 Added Swagger operation and response decorators to `hello.controller.ts`.
 
-| Method | Endpoint | Success | Client errors |
-|---|---|---|---|
-| GET | `/hello/messages` | 200 | — |
-| POST | `/hello/messages` | 201 | 400 |
-| GET | `/hello/messages/:id` | 200 | 400, 404 |
-| PATCH | `/hello/messages/:id` | 200 | 400, 404 |
-| DELETE | `/hello/messages/:id` | 204 | 400, 404 |
+| Method | Endpoint              | Success | Client errors |
+| ------ | --------------------- | ------- | ------------- |
+| GET    | `/hello/messages`     | 200     | —             |
+| POST   | `/hello/messages`     | 201     | 400           |
+| GET    | `/hello/messages/:id` | 200     | 400, 404      |
+| PATCH  | `/hello/messages/:id` | 200     | 400, 404      |
+| DELETE | `/hello/messages/:id` | 204     | 400, 404      |
 
 Swagger decorators used:
 
-| Decorator | Purpose |
-|---|---|
-| `@ApiOperation()` | Describes the operation |
-| `@ApiOkResponse()` | Documents HTTP 200 |
-| `@ApiCreatedResponse()` | Documents HTTP 201 |
-| `@ApiNoContentResponse()` | Documents HTTP 204 |
-| `@ApiBadRequestResponse()` | Documents HTTP 400 |
-| `@ApiNotFoundResponse()` | Documents HTTP 404 |
+| Decorator                  | Purpose                 |
+| -------------------------- | ----------------------- |
+| `@ApiOperation()`          | Describes the operation |
+| `@ApiOkResponse()`         | Documents HTTP 200      |
+| `@ApiCreatedResponse()`    | Documents HTTP 201      |
+| `@ApiNoContentResponse()`  | Documents HTTP 204      |
+| `@ApiBadRequestResponse()` | Documents HTTP 400      |
+| `@ApiNotFoundResponse()`   | Documents HTTP 404      |
 
 The GET all endpoint uses `isArray: true` to document an array of greetings.
 
@@ -1510,10 +1606,10 @@ docker compose exec db psql -U transcendence -d transcendence_demo -c "SELECT * 
 
 The existing records were preserved:
 
-| id | message | language | isFormal |
-|---|---|---|---|
-| 3 | Hello | English | false |
-| 4 | Hallo | German | false |
+| id  | message | language | isFormal |
+| --- | ------- | -------- | -------- |
+| 3   | Hello   | English  | false    |
+| 4   | Hallo   | German   | false    |
 
 ### 10.4 Revert the migration
 
@@ -1574,18 +1670,18 @@ The generated contract now includes the new boolean property in all three affect
 
 The following functionality was verified manually:
 
-| Operation | Expected result |
-|---|---|
-| GET existing records | Original records preserved |
-| POST without isFormal | Default false |
-| POST with isFormal: true | Stored as true |
-| PATCH with true | Updated successfully |
-| PATCH with false | Updated successfully |
-| PATCH without isFormal | Existing value preserved |
-| PATCH with a string | 400 Bad Request |
-| PATCH with null | 400 Bad Request |
-| Migration rollback | Original schema restored |
-| Migration reapplication | New column restored |
+| Operation                | Expected result            |
+| ------------------------ | -------------------------- |
+| GET existing records     | Original records preserved |
+| POST without isFormal    | Default false              |
+| POST with isFormal: true | Stored as true             |
+| PATCH with true          | Updated successfully       |
+| PATCH with false         | Updated successfully       |
+| PATCH without isFormal   | Existing value preserved   |
+| PATCH with a string      | 400 Bad Request            |
+| PATCH with null          | 400 Bad Request            |
+| Migration rollback       | Original schema restored   |
+| Migration reapplication  | New column restored        |
 
 Temporary API test records were deleted after verification.
 
@@ -1601,3 +1697,27 @@ The existing build, formatting, linting, unit tests and E2E tests were also chec
 - Migration rollback does not guarantee recovery of deleted data.
 - Database schema and API contract changes must remain consistent.
 
+## 11. Final Verification and Scope
+
+The demonstration has been verified through:
+
+- Manual testing of all CRUD endpoints.
+- Request validation and error handling.
+- Direct PostgreSQL inspection.
+- Migration execution, rollback and reapplication.
+- Swagger UI and OpenAPI contract inspection.
+- Existing unit and E2E tests.
+- TypeScript compilation, linting and formatting checks.
+
+Dedicated automated CRUD tests are outside the final scope
+of this educational demonstration.
+
+The existing automated tests provide regression coverage
+but do not cover the new CRUD operations.
+
+Production features in the actual Task Marketplace must
+include dedicated automated tests according to the project's
+contribution guidelines.
+
+This demonstration is an educational reference and must
+not be merged into develop.
