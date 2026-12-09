@@ -587,3 +587,163 @@ Dedicated automated CRUD tests remain pending.
 - PostgreSQL generates primary keys automatically.
 - CRUD operations do not require new migrations.
 - API responses and direct SQL queries can be used together to verify database operations.
+
+## 5. Retrieving a Record by ID
+
+### Implement the service method
+
+File: `backend/src/hello/hello.service.ts`
+
+```typescript
+async findById(id: number): Promise<HelloEntity> {
+  const greeting = await this.helloRepository.findOneBy({ id: id });
+
+  if (!greeting) {
+    throw new NotFoundException(`Greeting with ID ${id} not found`);
+  }
+
+  return greeting;
+}
+```
+
+The `NotFoundException` class is imported from `@nestjs/common`.
+
+### Repository methods
+
+| Method | Return value |
+|---|---|
+| `find()` | Array of all records |
+| `findBy({ id })` | Array of matching records |
+| `findOneBy({ id })` | A single entity or `null` |
+
+The `findOneBy()` method performs the equivalent of:
+
+```sql
+SELECT * FROM hello_message WHERE id = 1 LIMIT 1;
+```
+
+The ID in the query depends on the requested record.
+
+### Asynchronous database operations
+
+The repository returns a `Promise<HelloEntity | null>`.
+
+Using `await` allows us to access the actual database result before checking whether the record exists.
+
+Without `await`, the condition would check the Promise itself instead of its resolved value.
+
+If no matching record exists, the service throws `NotFoundException`, which NestJS converts into an HTTP 404 response.
+
+### Implement the controller endpoint
+
+File: `backend/src/hello/hello.controller.ts`
+
+```typescript
+@Get('messages/:id')
+@ApiOperation({ summary: 'Retrieve greeting by ID' })
+async findById(@Param('id', ParseIntPipe) id: number): Promise<HelloEntity> {
+  return this.helloService.findById(id);
+}
+```
+
+Import `Param` and `ParseIntPipe` from `@nestjs/common`.
+
+- `:id` defines a dynamic URL parameter.
+- `@Param('id')` extracts the parameter from the URL.
+- `ParseIntPipe` validates and converts the incoming string into an integer.
+
+The controller prefix `@Controller('hello')` combines with `@Get('messages/:id')` to produce the complete endpoint:
+
+`GET /hello/messages/:id`
+
+### Verify an existing record
+
+```bash
+curl -i http://localhost:3000/hello/messages/1
+```
+
+Observed response: `200 OK`.
+
+```json
+{
+  "id": 1,
+  "message": "Hello from PostgreSQL!",
+  "language": "English"
+}
+```
+
+### Verify a nonexistent record
+
+```bash
+curl -i http://localhost:3000/hello/messages/999
+```
+
+Observed response: `404 Not Found`.
+
+```json
+{
+  "message": "Greeting with ID 999 not found",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+
+### Verify an invalid ID
+
+```bash
+curl -i http://localhost:3000/hello/messages/abc
+```
+
+Observed response: `400 Bad Request`.
+
+```json
+{
+  "message": "Validation failed (numeric string is expected)",
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+The invalid parameter is rejected before the service executes a database query.
+
+### Understanding different errors
+
+| Error | Meaning |
+|---|---|
+| 404 — Cannot GET /messages/1 | The requested HTTP route does not exist. |
+| 404 — Greeting with ID 999 not found | The route exists, but the database record does not. |
+| 400 — Validation failed | The supplied parameter is invalid. |
+
+### Verification
+
+From the `backend` directory:
+
+```bash
+npm run fix
+npm run lint
+npm test
+DB_NAME=transcendence_demo npm run test:e2e
+```
+
+Results:
+
+- Existing records retrieved successfully.
+- Nonexistent record correctly rejected with 404.
+- Invalid ID correctly rejected with 400.
+- Unit tests: 5 passed.
+- Existing E2E tests: 6 passed.
+- Oxlint: 0 warnings and 0 errors.
+- ESLint: passed.
+- Prettier: passed.
+
+Dedicated automated CRUD tests remain pending.
+
+### Key lessons
+
+- Dynamic route parameters identify specific resources.
+- HTTP URL parameters arrive as strings.
+- Pipes validate and transform incoming parameters.
+- Asynchronous database results must be awaited before inspecting them.
+- Services handle missing database records through appropriate exceptions.
+- Retrieving records by primary key does not require a new migration.
+- Invalid parameters and nonexistent resources are different types of errors.

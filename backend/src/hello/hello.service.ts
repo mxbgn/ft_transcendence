@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HelloEntity } from './hello.entity';
@@ -24,5 +24,15 @@ export class HelloService {
   async create(dto: CreateHelloDto): Promise<HelloEntity> {
     const greeting = this.helloRepository.create(dto);
     return this.helloRepository.save(greeting);
+  }
+
+  async findById(id: number): Promise<HelloEntity> {
+    const greeting = await this.helloRepository.findOneBy({ id: id });
+
+    if (!greeting) {
+      throw new NotFoundException(`Greeting with ID ${id} not found`);
+    }
+
+    return greeting;
   }
 }
