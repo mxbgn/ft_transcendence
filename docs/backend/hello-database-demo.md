@@ -1003,3 +1003,179 @@ Dedicated automated CRUD tests remain pending.
 - Successful compilation does not guarantee correct runtime behavior.
 - Updating database records does not require a new migration.
 
+## 7. Deleting Records with DELETE
+
+### Implement the service method
+
+File: `backend/src/hello/hello.service.ts`
+
+```typescript
+async deleteById(id: number): Promise<void> {
+  const result = await this.helloRepository.delete(id);
+
+  if (!result.affected) {
+    throw new NotFoundException(`Greeting with ID ${id} not found`);
+  }
+}
+```
+
+The repository's `delete()` method executes a database deletion and returns a `DeleteResult`.
+
+The `affected` property indicates how many records were affected by the operation.
+
+| Situation | Affected records |
+|---|---|
+| Record exists | 1 |
+| Record does not exist | 0 |
+
+If no record was deleted, the service throws `NotFoundException`.
+
+### Why not retrieve the record first?
+
+An alternative implementation would retrieve the record using `findById()` before deleting it.
+
+However, this would require two database operations:
+
+```sql
+SELECT * FROM hello_message WHERE id = 1;
+DELETE FROM hello_message WHERE id = 1;
+```
+
+Using `delete()` and checking its result requires only one database operation.
+
+It also avoids the gap between checking whether a record exists and deleting it.
+
+### Implement the controller endpoint
+
+File: `backend/src/hello/hello.controller.ts`
+
+```typescript
+@Delete('messages/:id')
+@HttpCode(HttpStatus.NO_CONTENT)
+@ApiOperation({ summary: 'Delete greeting by ID' })
+async deleteById(
+  @Param('id', ParseIntPipe) id: number,
+): Promise<void> {
+  return this.helloService.deleteById(id);
+}
+```
+
+Import `Delete`, `HttpCode` and `HttpStatus` from `@nestjs/common`.
+
+- `@Delete()` maps the HTTP DELETE request.
+- `ParseIntPipe` validates and converts the URL parameter.
+- `HttpStatus.NO_CONTENT` represents HTTP 204.
+- `Promise<void>` indicates that the operation does not return data.
+
+By default, NestJS returns HTTP 200 for DELETE requests. We explicitly return HTTP 204 because no response body is needed.
+
+### Delete an existing record
+
+```bash
+curl -i -X DELETE http://localhost:3000/hello/messages/1
+```
+
+Observed response:
+
+```text
+HTTP/1.1 204 No Content
+```
+
+The record was successfully deleted without returning a response body.
+
+Use an existing record's ID when reproducing this example.
+
+### Verify the deleted record
+
+```bash
+curl -i http://localhost:3000/hello/messages/1
+```
+
+Observed response: `404 Not Found`.
+
+```json
+{
+  "message": "Greeting with ID 1 not found",
+  "error": "Not Found",
+  "statusCode": 404
+}
+```
+
+### Verify error handling
+
+The following requests were tested:
+
+| Request | Observed status |
+|---|---|
+| DELETE /hello/messages/33 | 404 Not Found |
+| DELETE /hello/messages/1 (existing record) | 204 No Content |
+| GET /hello/messages/1 (after deletion) | 404 Not Found |
+| DELETE /hello/messages/1 (repeated deletion) | 404 Not Found |
+| DELETE /hello/messages/abc | 400 Bad Request |
+
+Repeated deletion leaves the database in the same state, even though the response status changes from 204 to 404.
+
+### Verify directly in PostgreSQL
+
+```bash
+docker compose exec db psql -U transcendence -d transcendence_demo -c 'SELECT * FROM hello_message;'
+```
+
+Observed result:
+
+```text
+ id | message | language
+----+---------+----------
+  2 | Hallo   | German
+(1 row)
+```
+
+Record 1 was permanently deleted from the table. Record 2 remains unchanged and will be used in the schema evolution demonstration.
+
+### Verification commands
+
+From the `backend` directory:
+
+```bash
+npm run fix
+npm run lint
+npm test
+DB_NAME=transcendence_demo npm run test:e2e
+```
+
+Results:
+
+- Oxlint: zero warnings and errors.
+- ESLint: passed.
+- Prettier: passed.
+- Unit tests: 5/5 passed.
+- Existing E2E tests: 6/6 passed.
+- Manual DELETE verification: passed.
+- PostgreSQL inspection: passed.
+
+Dedicated automated CRUD tests remain pending.
+
+### Key lessons
+
+- Repository deletion does not require retrieving the entity first.
+- `DeleteResult.affected` helps identify nonexistent records.
+- HTTP 204 indicates successful completion without a response body.
+- Invalid input and nonexistent resources require different HTTP status codes.
+- Deleting records does not require a migration.
+
+### CRUD implementation summary
+
+All CRUD operations have now been implemented and manually verified.
+
+| Operation | HTTP method | Endpoint | Success status |
+|---|---|---|---|
+| Create | POST | /hello/messages | 201 |
+| Read all | GET | /hello/messages | 200 |
+| Read one | GET | /hello/messages/:id | 200 |
+| Update | PATCH | /hello/messages/:id | 200 |
+| Delete | DELETE | /hello/messages/:id | 204 |
+
+The original GET /hello endpoint remains unchanged to preserve compatibility with the existing frontend.
+
+All database operations use the isolated `transcendence_demo` database.
+

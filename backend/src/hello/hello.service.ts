@@ -50,4 +50,12 @@ export class HelloService {
     if (dto.language !== undefined) greeting.language = dto.language;
     return this.helloRepository.save(greeting);
   }
+
+  async deleteById(id: number): Promise<void> {
+    const result = await this.helloRepository.delete(id);
+
+    if (!result.affected) {
+      throw new NotFoundException(`Greeting with ID ${id} not found`);
+    }
+  }
 }

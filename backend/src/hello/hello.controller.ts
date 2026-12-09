@@ -7,6 +7,9 @@ import {
   ParseIntPipe,
   Param,
   Patch,
+  Delete,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { HelloService } from './hello.service';
 import { ApiOperation, ApiOkResponse } from '@nestjs/swagger';
@@ -78,5 +81,12 @@ export class HelloController {
     dto: UpdateHelloDto,
   ): Promise<HelloEntity> {
     return this.helloService.updateById(id, dto);
+  }
+
+  @Delete('messages/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete greeting by ID' })
+  async deleteById(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.helloService.deleteById(id);
   }
 }
