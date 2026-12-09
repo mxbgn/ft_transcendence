@@ -747,3 +747,259 @@ Dedicated automated CRUD tests remain pending.
 - Services handle missing database records through appropriate exceptions.
 - Retrieving records by primary key does not require a new migration.
 - Invalid parameters and nonexistent resources are different types of errors.
+
+## 6. Updating Records with PATCH
+
+### Define the update DTO
+
+File: `backend/src/hello/dto/update-hello.dto.ts`
+
+```typescript
+import { IsString, IsNotEmpty, ValidateIf } from 'class-validator';
+
+export class UpdateHelloDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @IsNotEmpty()
+  message?: string;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @IsNotEmpty()
+  language?: string;
+}
+```
+
+Unlike `CreateHelloDto`, the update DTO allows partial updates.
+
+- The `?` makes a property optional in TypeScript.
+- `@ValidateIf()` skips validation when the property is undefined.
+- Provided properties must still be nonempty strings.
+- Null values are rejected because the database columns are not nullable.
+
+We use `ValidateIf` instead of `IsOptional` because `IsOptional` skips validation for both undefined and null values.
+
+### Implement the service method
+
+File: `backend/src/hello/hello.service.ts`
+
+```typescript
+async updateById(id: number, dto: UpdateHelloDto): Promise<HelloEntity> {
+  if (dto.message === undefined && dto.language === undefined) {
+    throw new BadRequestException('At least one property must be provided');
+  }
+
+  const greeting = await this.findById(id);
+
+  if (dto.message !== undefined) {
+    greeting.message = dto.message;
+  }
+
+  if (dto.language !== undefined) {
+    greeting.language = dto.language;
+  }
+
+  return this.helloRepository.save(greeting);
+}
+```
+
+Import `BadRequestException` from `@nestjs/common` and `UpdateHelloDto` from the DTO file.
+
+The service:
+
+1. Rejects empty update requests.
+2. Reuses `findById()` to retrieve the existing record.
+3. Modifies only the provided properties.
+4. Persists the changes using `save()`.
+5. Returns the saved entity.
+
+Reusing `findById()` avoids duplicating the logic for handling nonexistent records.
+
+### Understanding save() and update()
+
+| Method | Return value |
+|---|---|
+| `save(entity)` | Saved entity |
+| `update(criteria, changes)` | UpdateResult |
+
+For this demonstration, we use `save()` because we already retrieved the entity and want to return its updated representation.
+
+TypeORM normally updates an existing record when its primary key identifies a record that still exists.
+
+This simple read-modify-save approach is educational. Concurrent updates to sensitive data, such as wallet balances, require additional concurrency protection.
+
+### Implement the controller endpoint
+
+File: `backend/src/hello/hello.controller.ts`
+
+```typescript
+@Patch('messages/:id')
+@ApiOperation({ summary: 'Update greeting by ID' })
+async updateById(
+  @Param('id', ParseIntPipe) id: number,
+  @Body(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  )
+  dto: UpdateHelloDto,
+): Promise<HelloEntity> {
+  return this.helloService.updateById(id, dto);
+}
+```
+
+The endpoint receives two types of input:
+
+- URL parameter: identifies which record to update.
+- Request body: identifies which properties to update.
+
+The controller delegates the operation to the service.
+
+### Update only the language
+
+```bash
+curl -i -X PATCH http://localhost:3000/hello/messages/2 \
+  -H 'Content-Type: application/json' \
+  -d '{"language":"German"}'
+```
+
+Observed response: `200 OK`.
+
+```json
+{
+  "id": 2,
+  "message": "Hello!",
+  "language": "German"
+}
+```
+
+The message remains unchanged.
+
+### Update only the message
+
+```bash
+curl -i -X PATCH http://localhost:3000/hello/messages/2 \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"Hallo"}'
+```
+
+Observed response: `200 OK`.
+
+```json
+{
+  "id": 2,
+  "message": "Hallo",
+  "language": "German"
+}
+```
+
+The language and primary key remain unchanged.
+
+Use an existing record's ID when reproducing these examples.
+
+### Verify error handling
+
+The following requests were tested:
+
+| Request body | ID | Observed status |
+|---|---|---|
+| `{}` | 2 | 400 Bad Request |
+| `{"message":123}` | 2 | 400 Bad Request |
+| `{"language":null}` | 2 | 400 Bad Request |
+| `{"id":99}` | 2 | 400 Bad Request |
+| `{"message":"Hallo"}` | 999 | 404 Not Found |
+
+Example of an empty update:
+
+```bash
+curl -i -X PATCH http://localhost:3000/hello/messages/2 \
+  -H 'Content-Type: application/json' \
+  -d '{}'
+```
+
+Observed response:
+
+```json
+{
+  "message": "At least one property must be provided",
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+DTO validation rejects invalid property values and unexpected properties.
+
+The service rejects empty updates and handles nonexistent records.
+
+### Verify directly in PostgreSQL
+
+```bash
+docker compose exec db psql -U transcendence -d transcendence_demo -c 'SELECT * FROM hello_message;'
+```
+
+Observed result:
+
+```text
+ id |        message         | language
+----+------------------------+----------
+  1 | Hello from PostgreSQL! | English
+  2 | Hallo                  | German
+(2 rows)
+```
+
+The successful updates were persisted, and the rejected requests did not modify the records.
+
+No additional records were created.
+
+### Debugging lesson: Infinite recursion
+
+During implementation, the controller incorrectly called its own method:
+
+```typescript
+return this.updateById(id, dto);
+```
+
+This caused infinite recursion and produced the following runtime error:
+
+```text
+RangeError: Maximum call stack size exceeded
+```
+
+The client received HTTP 500 Internal Server Error.
+
+The correction was to delegate the operation to the service:
+
+```typescript
+return this.helloService.updateById(id, dto);
+```
+
+TypeScript compilation succeeded because recursive function calls are syntactically valid.
+
+This demonstrates the difference between compilation errors and runtime logic errors, and why backend logs are important when investigating HTTP 500 responses.
+
+### Verification commands
+
+From the `backend` directory:
+
+```bash
+npm run fix
+npm run lint
+npm test
+DB_NAME=transcendence_demo npm run test:e2e
+```
+
+Dedicated automated CRUD tests remain pending.
+
+### Key lessons
+
+- PATCH supports partial resource updates.
+- Omitted properties must remain unchanged.
+- Optional properties are not necessarily nullable properties.
+- Existing service methods should be reused where appropriate.
+- Validation and business rules have different responsibilities.
+- Controllers delegate application logic to services.
+- Successful compilation does not guarantee correct runtime behavior.
+- Updating database records does not require a new migration.
+

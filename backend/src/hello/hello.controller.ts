@@ -1,9 +1,19 @@
-import { Controller, Get, Post, Body, ValidationPipe, ParseIntPipe, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  ValidationPipe,
+  ParseIntPipe,
+  Param,
+  Patch,
+} from '@nestjs/common';
 import { HelloService } from './hello.service';
 import { ApiOperation, ApiOkResponse } from '@nestjs/swagger';
 import { HelloResponseDto } from './dto/hello-response.dto';
 import { HelloEntity } from './hello.entity';
 import { CreateHelloDto } from './dto/create-hello.dto';
+import { UpdateHelloDto } from './dto/update-hello.dto';
 
 @Controller('hello')
 export class HelloController {
@@ -52,5 +62,21 @@ export class HelloController {
   @ApiOperation({ summary: 'Retrieve greeting by id' })
   async findById(@Param('id', ParseIntPipe) id: number): Promise<HelloEntity> {
     return this.helloService.findById(id);
+  }
+
+  @Patch('messages/:id')
+  @ApiOperation({ summary: 'Updating greeting by ID' })
+  async updateById(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    )
+    dto: UpdateHelloDto,
+  ): Promise<HelloEntity> {
+    return this.helloService.updateById(id, dto);
   }
 }

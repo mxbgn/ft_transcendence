@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HelloEntity } from './hello.entity';
 import { CreateHelloDto } from './dto/create-hello.dto';
+import { UpdateHelloDto } from './dto/update-hello.dto';
 
 @Injectable()
 export class HelloService {
@@ -34,5 +35,19 @@ export class HelloService {
     }
 
     return greeting;
+  }
+
+  async updateById(id: number, dto: UpdateHelloDto) {
+    if (dto.message === undefined && dto.language === undefined) {
+      throw new BadRequestException('At least one property must be provided');
+    }
+    const greeting = await this.findById(id);
+
+    if (dto.message !== undefined) {
+      greeting.message = dto.message;
+    }
+
+    if (dto.language !== undefined) greeting.language = dto.language;
+    return this.helloRepository.save(greeting);
   }
 }
