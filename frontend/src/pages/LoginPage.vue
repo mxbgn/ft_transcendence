@@ -9,6 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { ApiError } from '@/api/client';
 
 const { handleSubmit, isSubmitting } = useForm({
   validationSchema: toTypedSchema(loginSchema),
@@ -27,9 +28,10 @@ const onSubmit = handleSubmit(async (values) => {
     const redirect = route.query.redirect;
     await router.replace(typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/');
   } catch (err) {
-    const status = (err as { statusCode?: number }).statusCode;
     serverError.value =
-      status === 401 ? 'Invalid email or password' : 'Something went wrong. Please try again.';
+      err instanceof ApiError && err.status === 401
+        ? 'Invalid email or password'
+        : 'Something went wrong. Please try again.';
   }
 });
 </script>

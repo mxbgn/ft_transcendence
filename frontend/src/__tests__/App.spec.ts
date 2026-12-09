@@ -6,6 +6,7 @@ import router from '@/router';
 import { useAuthStore } from '@/stores/auth';
 import * as api from '@/api/mock';
 import type { User } from '@/api/types';
+import { ApiError } from '@/api/client';
 
 vi.mock('@/api/mock');
 
@@ -23,7 +24,7 @@ describe('App', () => {
   });
 
   it('shows the header with login links when logged out', async () => {
-    vi.mocked(api.me).mockRejectedValue({ statusCode: 401 });
+    vi.mocked(api.me).mockRejectedValue(new ApiError(401, 'Unauthorized'));
     const pinia = createPinia();
     setActivePinia(pinia);
 

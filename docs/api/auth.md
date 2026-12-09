@@ -95,7 +95,7 @@ Ends the current session.
 
 ## POST /api/auth/refresh
 
-Issues a new access token. Called by the frontend's `api.ts` when a request returns 401, then the original request is retried once.
+Issues a new access token. Called by the frontend's `client.ts` when a request returns 401, then the original request is retried once.
 
 **Auth:** `refresh_token` cookie
 
