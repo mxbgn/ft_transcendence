@@ -1179,3 +1179,154 @@ The original GET /hello endpoint remains unchanged to preserve compatibility wit
 
 All database operations use the isolated `transcendence_demo` database.
 
+
+## 8. Centralizing Request Validation
+
+### Why global validation?
+
+Initially, POST and PATCH configured their own `ValidationPipe` inside the controller.
+
+As the application grows, repeating this configuration across endpoints becomes unnecessary and makes validation harder to maintain consistently.
+
+NestJS allows us to register a global validation pipe instead.
+
+### Configure the application
+
+File: `backend/src/main.ts`
+
+Import `ValidationPipe` from `@nestjs/common`.
+
+Inside `bootstrap()`, after creating the NestJS application:
+
+```typescript
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }),
+);
+```
+
+Configuration options:
+
+| Option | Purpose |
+|---|---|
+| whitelist | Removes properties without validation decorators when they are not otherwise rejected |
+| forbidNonWhitelisted | Rejects unexpected properties instead of silently removing them |
+| transform | Transforms incoming plain objects into DTO instances where applicable |
+
+### Simplify the controller
+
+File: `backend/src/hello/hello.controller.ts`
+
+Remove the endpoint-level `ValidationPipe` configuration and its import.
+
+POST becomes:
+
+```typescript
+@Post('messages')
+async create(@Body() dto: CreateHelloDto): Promise<HelloEntity> {
+  return this.helloService.create(dto);
+}
+```
+
+PATCH becomes:
+
+```typescript
+@Patch('messages/:id')
+@ApiOperation({ summary: 'Updating greeting by ID' })
+async updateById(
+  @Param('id', ParseIntPipe) id: number,
+  @Body() dto: UpdateHelloDto,
+): Promise<HelloEntity> {
+  return this.helloService.updateById(id, dto);
+}
+```
+
+The DTO validation decorators, URL parameter validation and service-level error handling remain unchanged.
+
+### Configure the E2E application
+
+File: `backend/test/app.e2e-spec.ts`
+
+E2E tests create their own NestJS application without executing `main.ts`.
+
+Therefore, register the same global validation configuration immediately after `createNestApplication()` and before `app.init()`.
+
+```typescript
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }),
+);
+```
+
+This ensures that the test application uses the same validation settings as the normal application.
+
+A shared application configuration function could eliminate this remaining duplication in the future.
+
+### Validation responsibilities
+
+| Layer | Responsibility |
+|---|---|
+| DTO | Defines acceptable input properties and values |
+| ValidationPipe | Executes request validation |
+| ParseIntPipe | Validates and converts numeric URL parameters |
+| Service | Enforces application rules and handles nonexistent records |
+| Database | Enforces database constraints |
+
+These layers complement each other rather than replace each other.
+
+### Verify behavior after refactoring
+
+The following requests were tested:
+
+| Method | Request body | Observed status |
+|---|---|---|
+| POST | `{"message":123,"language":"English"}` | 400 |
+| PATCH | `{"language":null}` | 400 |
+| PATCH | `{"id":99}` | 400 |
+| PATCH | `{"message":"Hallo!"}` | 200 |
+
+The successful PATCH returned:
+
+```json
+{
+  "id": 2,
+  "message": "Hallo!",
+  "language": "German"
+}
+```
+
+Validation behavior remained consistent after moving the configuration out of the controller.
+
+### Error response format
+
+This demonstration uses NestJS's default exception response format.
+
+The real Task Marketplace application defines its own error response conventions. Implementing that custom format is outside the scope of this demonstration.
+
+### Verification results
+
+- TypeScript compilation: zero errors.
+- Oxlint: zero warnings and errors.
+- ESLint: passed.
+- Prettier: passed.
+- Unit tests: 5/5 passed.
+- Existing E2E tests: 6/6 passed.
+- Manual validation tests: 4/4 passed.
+
+Dedicated automated CRUD tests remain pending.
+
+### Key lessons
+
+- Global validation reduces duplicated controller configuration.
+- DTOs define validation rules, while pipes execute them.
+- Service-level business rules remain necessary.
+- Test applications must reproduce the relevant runtime configuration.
+- Refactoring should preserve existing functionality.
+- Validation configuration changes do not require database migrations.
+

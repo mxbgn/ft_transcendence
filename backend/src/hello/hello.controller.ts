@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Body,
-  ValidationPipe,
   ParseIntPipe,
   Param,
   Patch,
@@ -26,15 +25,6 @@ export class HelloController {
   @ApiOperation({ summary: 'Return a greeting message' })
   @ApiOkResponse({
     description: 'Greeting returned successfully',
-    // schema: {
-    // 	type: 'object',
-    // 	properties: {
-    // 		message: {
-    // 			type: 'string',
-    // 			example: 'Hello from NestJS!!!',
-    // 		},
-    // 	},
-    // },
     type: HelloResponseDto,
   })
   getHello(): HelloResponseDto {
@@ -48,16 +38,7 @@ export class HelloController {
   }
 
   @Post('messages')
-  async create(
-    @Body(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    )
-    dto: CreateHelloDto,
-  ): Promise<HelloEntity> {
+  async create(@Body() dto: CreateHelloDto): Promise<HelloEntity> {
     return this.helloService.create(dto);
   }
 
@@ -71,14 +52,7 @@ export class HelloController {
   @ApiOperation({ summary: 'Updating greeting by ID' })
   async updateById(
     @Param('id', ParseIntPipe) id: number,
-    @Body(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    )
-    dto: UpdateHelloDto,
+    @Body() dto: UpdateHelloDto,
   ): Promise<HelloEntity> {
     return this.helloService.updateById(id, dto);
   }
