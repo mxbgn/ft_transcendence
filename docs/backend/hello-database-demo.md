@@ -1330,3 +1330,122 @@ Dedicated automated CRUD tests remain pending.
 - Refactoring should preserve existing functionality.
 - Validation configuration changes do not require database migrations.
 
+## 9. Swagger Documentation for CRUD Endpoints
+
+### Objective
+
+Document the database-backed CRUD endpoints using Swagger and generate an updated OpenAPI contract that frontend developers can use.
+
+### 9.1 Request DTO documentation
+
+Added Swagger decorators to the existing request DTOs:
+
+- `CreateHelloDto`: uses `@ApiProperty()` because both properties are required.
+- `UpdateHelloDto`: uses `@ApiPropertyOptional()` because individual properties are optional during partial updates.
+
+Swagger decorators describe the API contract, while `class-validator` decorators enforce validation at runtime.
+
+### 9.2 Response DTO and inheritance
+
+Created `src/hello/dto/hello-message-response.dto.ts`:
+
+```typescript
+import { ApiProperty } from '@nestjs/swagger';
+import { HelloResponseDto } from './hello-response.dto';
+
+export class HelloMessageResponseDto extends HelloResponseDto {
+  @ApiProperty({ example: 2 })
+  id!: number;
+}
+```
+
+The new DTO inherits the `message` and `language` properties and their Swagger metadata from `HelloResponseDto`, while adding the database-generated ID.
+
+This preserves the original `/hello` endpoint contract and avoids duplicating properties.
+
+The response DTO documents the returned structure. It does not automatically transform or filter the returned entity.
+
+### 9.3 Endpoint documentation
+
+Added Swagger operation and response decorators to `hello.controller.ts`.
+
+| Method | Endpoint | Success | Client errors |
+|---|---|---|---|
+| GET | `/hello/messages` | 200 | — |
+| POST | `/hello/messages` | 201 | 400 |
+| GET | `/hello/messages/:id` | 200 | 400, 404 |
+| PATCH | `/hello/messages/:id` | 200 | 400, 404 |
+| DELETE | `/hello/messages/:id` | 204 | 400, 404 |
+
+Swagger decorators used:
+
+| Decorator | Purpose |
+|---|---|
+| `@ApiOperation()` | Describes the operation |
+| `@ApiOkResponse()` | Documents HTTP 200 |
+| `@ApiCreatedResponse()` | Documents HTTP 201 |
+| `@ApiNoContentResponse()` | Documents HTTP 204 |
+| `@ApiBadRequestResponse()` | Documents HTTP 400 |
+| `@ApiNotFoundResponse()` | Documents HTTP 404 |
+
+The GET all endpoint uses `isArray: true` to document an array of greetings.
+
+The DELETE endpoint has no response body schema because it returns HTTP 204.
+
+### 9.4 Generate the OpenAPI contract
+
+From the `backend` directory:
+
+```bash
+DB_NAME=transcendence_demo npm run openapi:generate
+```
+
+Inspect the generated changes:
+
+```bash
+git --no-pager diff -- openapi.json
+```
+
+The generated contract contains the CRUD operations, request schemas, response schemas and documented status codes.
+
+Do not manually edit `openapi.json`. Regenerate it whenever the API contract changes.
+
+### 9.5 Verification
+
+Start the backend:
+
+```bash
+DB_NAME=transcendence_demo npm run start:dev
+```
+
+Open Swagger UI:
+
+http://localhost:3000/api/docs
+
+Expand the endpoints and inspect their request and response documentation.
+
+Verification results:
+
+- Swagger UI documentation verified.
+- Generated OpenAPI contract reviewed.
+- Build successful.
+- Oxlint: zero warnings and errors.
+- ESLint and Prettier checks passed.
+- Unit tests: 5/5 passed.
+- Existing E2E tests: 6/6 passed.
+
+Dedicated CRUD automated tests will be implemented in a later milestone.
+
+### 9.6 Lessons learned
+
+- Swagger documentation and runtime behavior are separate responsibilities.
+- DTO inheritance can reduce duplication while preserving different API contracts.
+- Required and optional properties must be documented correctly.
+- Documented HTTP status codes must match actual endpoint behavior.
+- Swagger UI can be used to execute real API requests.
+- Swagger UI updates when the application reloads, but the committed OpenAPI contract must be regenerated explicitly.
+
+For this demonstration, error responses are documented by status code and description. The schemas do not express every runtime validation constraint, and IDs are documented as numbers rather than explicitly as integers.
+
+No database schema changes or migrations were required for this milestone.
+
