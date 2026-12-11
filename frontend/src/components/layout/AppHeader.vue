@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropDownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuItem, } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -17,8 +24,7 @@ const initials = computed(() => {
 
 async function onLogout() {
   await auth.logout();
-  await router.replace('/login'
-  );
+  await router.replace('/login');
 }
 </script>
 <template>
@@ -29,34 +35,23 @@ async function onLogout() {
         <Button variant="ghost" as-child><RouterLink to="/login">Log in</RouterLink></Button>
         <Button as-child><RouterLink to="/register">Sign up</RouterLink></Button>
       </div>
-      <div v-else class="flex gap-2">
-		<DropdownMenu>
-			<DropDownMenuTrigger>
-				<Button variant="ghost" class="rounded-full" aria-label="Account menu" as-child>
-					<Avatar>
-						<AvatarImage src="xxxxxxxxxxxx"/>
-						<AvatarFallback>{{ initials }}<AvatarFallback/>
-					<Avatar/>
-				<Button/>
-			<DropDownMenuTrigger/>
-			<DropdownMenuContent class="w-56" align="start">
-				<DropdownMenuLabel>My Account</DropdownMenuLabel>
-				<DropdownMenuGroup>
-					<DropdownMenuItem>
-						{{ auth.user.displayName }}
-					<DropdownMenuItem/>
-					<DropdownMenuItem>
-						{{ auth.user.balance }}
-					<DropdownMenuItem/>
-				<DropdownMenuGroup/>
-				<DropdownMenuGroup>
-					<DropdownMenuItem>
-						<Button variant="ghost" as-child><RouterLink to="/logout">Log out</RouterLink></Button>
-					<DropdownMenuItem/>
-				<DropdownMenuGroup/>
-			<DropdownMenuContent />
-		<DropdownMenu/>
-      </div>
+      <DropdownMenu v-else>
+        <DropdownMenuTrigger as-child>
+          <Button variant="ghost" size="icon" class="rounded-full" aria-label="Account menu">
+            <Avatar>
+              <AvatarFallback>{{ initials }}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent class="w-56" align="end">
+          <DropdownMenuLabel>
+            <p class="font-medium">{{ auth.user.displayName }}</p>
+            <p class="text-xs text-muted-foreground">{{ auth.user.balance.available }} credits</p>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem @select="onLogout">Log out</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </nav>
   </header>
 </template>

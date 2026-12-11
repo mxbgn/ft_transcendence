@@ -41,7 +41,7 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Sign up');
   });
 
-  it('shows the user name and balance when logged in', async () => {
+  it('shows the account menu with initials when logged in', async () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     useAuthStore().user = ana;
@@ -54,8 +54,10 @@ describe('App', () => {
     });
     await flushPromises();
 
-    expect(wrapper.text()).toContain('Ana');
-    expect(wrapper.text()).toContain('1000 credits');
-    expect(wrapper.text()).toContain('Log out');
+    const trigger = wrapper.find('button[aria-label="Account menu"]');
+    expect(trigger.exists()).toBe(true);
+    expect(trigger.text()).toBe('AN');
+    expect(wrapper.text()).not.toContain('Log in');
+    expect(wrapper.text()).not.toContain('Sign up');
   });
 });
