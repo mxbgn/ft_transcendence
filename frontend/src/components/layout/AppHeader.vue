@@ -1,14 +1,24 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropDownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuItem, } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { computed } from 'vue';
 
 const router = useRouter();
 const auth = useAuthStore();
 
+const initials = computed(() => {
+  const [first = '', second = ''] = (auth.user?.displayName ?? '').trim().split(/\s+/);
+  if (second) return (first.charAt(0) + second.charAt(0)).toUpperCase();
+  return first.slice(0, 2).toUpperCase();
+});
+
 async function onLogout() {
   await auth.logout();
-  await router.replace('/login');
+  await router.replace('/login'
+  );
 }
 </script>
 <template>
@@ -20,9 +30,32 @@ async function onLogout() {
         <Button as-child><RouterLink to="/register">Sign up</RouterLink></Button>
       </div>
       <div v-else class="flex gap-2">
-        <span> {{ auth.user.displayName }} </span>
-        <span> {{ auth.user.balance.available }} credits </span>
-        <Button variant="outline" @click="onLogout">Log out</Button>
+		<DropdownMenu>
+			<DropDownMenuTrigger>
+				<Button variant="ghost" class="rounded-full" aria-label="Account menu" as-child>
+					<Avatar>
+						<AvatarImage src="xxxxxxxxxxxx"/>
+						<AvatarFallback>{{ initials }}<AvatarFallback/>
+					<Avatar/>
+				<Button/>
+			<DropDownMenuTrigger/>
+			<DropdownMenuContent class="w-56" align="start">
+				<DropdownMenuLabel>My Account</DropdownMenuLabel>
+				<DropdownMenuGroup>
+					<DropdownMenuItem>
+						{{ auth.user.displayName }}
+					<DropdownMenuItem/>
+					<DropdownMenuItem>
+						{{ auth.user.balance }}
+					<DropdownMenuItem/>
+				<DropdownMenuGroup/>
+				<DropdownMenuGroup>
+					<DropdownMenuItem>
+						<Button variant="ghost" as-child><RouterLink to="/logout">Log out</RouterLink></Button>
+					<DropdownMenuItem/>
+				<DropdownMenuGroup/>
+			<DropdownMenuContent />
+		<DropdownMenu/>
       </div>
     </nav>
   </header>
