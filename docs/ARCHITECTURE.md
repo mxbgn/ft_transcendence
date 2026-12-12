@@ -48,7 +48,7 @@ Everything is TypeScript (strict) on Node.js 26 LTS.
 | --- | --- | --- |
 | Frontend | Vue 3 (Composition API), Vite, Vue Router, Pinia | SPA built to static files; routes with login guards; shared state |
 | UI and forms | Tailwind CSS, shadcn-vue (Reka UI), VeeValidate + Zod | Styling, accessible components (WCAG 2.1 AA), form validation |
-| API client | Orval + `api.ts` (fetch) | Generated types, endpoint functions and Zod rules; cookies and refresh-and-retry |
+| API client | Orval + `client.ts` (fetch) | Generated types, endpoint functions and Zod rules; cookies and refresh-and-retry |
 | Backend | NestJS, @nestjs/config, class-validator + ValidationPipe | REST API under `/api`, one module per feature, validated input |
 | Auth | argon2, Passport + @nestjs/jwt | Hashed passwords; access and refresh tokens in httpOnly cookies |
 | API docs | @nestjs/swagger (OpenAPI) | Contract generated from DTOs at `/api/docs`, exported to `openapi.json` |
@@ -76,7 +76,7 @@ ft_transcendence/
 │   ├── src/components/           # reusable UI; shadcn-vue components in components/ui/
 │   ├── src/stores/               # Pinia
 │   ├── src/router/               # Vue Router
-│   ├── src/api/api.ts            # fetch wrapper: base URL, cookies, refresh-and-retry
+│   ├── src/api/client.ts         # fetch wrapper: base URL, cookies, refresh-and-retry
 │   ├── src/api/generated/        # written by Orval from openapi.json, never edited by hand
 │   └── Dockerfile                # multi-stage: Vite build → Nginx image
 ├── backend/                      # NestJS + TypeORM
@@ -111,7 +111,7 @@ Later modules add folders under `backend/src/` (`notifications/`, `realtime/`, `
 - **Vite:** `npm run dev` serves the app with instant reload and proxies `/api` to `localhost:3000`. `npm run build` writes plain HTML/JS/CSS to `dist/`, copied into the Nginx image.
 - **Vue Router:** URL → page (`/tasks/:id` → `TaskDetailPage`); guards redirect logged-out users to `/login`.
 - **Pinia:** one shared copy of the current user, wallet balance and (Phase 2) live events.
-- **API calls:** pages use Orval-generated functions and types from `src/api/generated/`. Every call goes through `src/api/api.ts`, which handles the base URL, cookies, error mapping, and on 401 calls `/api/auth/refresh` once and retries.
+- **API calls:** pages use Orval-generated functions and types from `src/api/generated/`. Every call goes through `src/api/client.ts`, which handles the base URL, cookies, error mapping, and on 401 calls `/api/auth/refresh` once and retries.
 - **Components:** shadcn-vue (copied into `src/components/ui/`, ours to change) gives keyboard, focus and screen-reader behaviour for dialogs, menus, tabs and inputs.
 - **Startup:** the app calls `GET /api/auth/me`; success fills the user store, 401 means logged out.
 

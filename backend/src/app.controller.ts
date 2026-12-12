@@ -1,6 +1,11 @@
-import { Controller, Get, Header } from '@nestjs/common';
+import { Controller, Get, Header, ServiceUnavailableException } from '@nestjs/common';
 import { AppService } from './app.service';
-import { ApiOperation, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
+import {
+  ApiOperation,
+  ApiOkResponse,
+  ApiProduces,
+  ApiServiceUnavailableResponse,
+} from '@nestjs/swagger';
 
 @Controller()
 export class AppController {
@@ -19,7 +24,26 @@ export class AppController {
   }
 
   @Get('health')
-  getHealth(): { status: string } {
-    return { status: 'ok' };
+  @ApiOperation({ summary: 'Check database health' })
+  @ApiOkResponse({
+    description: 'Database is available',
+    schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', example: 'ok' },
+      },
+      required: ['status'],
+    },
+  })
+  @ApiServiceUnavailableResponse({
+    description: 'Database is unavailable',
+  })
+  async getHealth(): Promise<{ status: string }> {
+    try {
+      await this.appService.checkDatabase();
+      return { status: 'ok' };
+    } catch {
+      throw new ServiceUnavailableException('Database unavailable');
+    }
   }
 }
