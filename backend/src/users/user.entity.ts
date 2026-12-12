@@ -25,7 +25,7 @@ export class User {
 	@Column()
 	displayName: string;
 
-	@CreateDateColumn()					//Automatically stores creation time
+	@CreateDateColumn({ type: Date })					//Automatically stores creation time
 	createdAt: Date;
 
 	@Column('int', { array: true, default: '{}' })
