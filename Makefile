@@ -1,14 +1,10 @@
-.PHONY: all up down clean fclean ps logs
+.PHONY: all clean fclean ps logs cert dev-db re
 
-all: up
-
-up:
+all:
 	docker compose -f compose.yaml up -d --build
 
-down:
+clean:
 	docker compose down
-
-clean: down
 
 fclean:
 	docker compose down -v --remove-orphans
@@ -18,3 +14,11 @@ ps:
 
 logs:
 	docker compose -f compose.yaml logs -f
+
+cert:
+	./infrastructure/nginx/generate-dev-cert.sh
+
+dev-db:
+	docker compose up db
+
+re: fclean all

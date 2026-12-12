@@ -2,13 +2,15 @@
 set -euo pipefail
 
 COMPOSE_FILE="${COMPOSE_FILE:-compose.yaml}"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1/api/health}"
-APP_URL="${APP_URL:-http://127.0.0.1/}"
 TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-90}"
 
 cleanup() {
   echo "Cleaning up Docker Compose stack..."
-  docker compose -f "$COMPOSE_FILE" down -v --remove-orphans || true
+  if [ "${CI:-}" = "true" ]; then
+    docker compose -f "$COMPOSE_FILE" down -v --remove-orphans || true
+  else
+    docker compose -f "$COMPOSE_FILE" down --remove-orphans || true
+  fi
 }
 trap cleanup EXIT
 
@@ -31,6 +33,11 @@ is_ready() {
 
 echo "Validating Compose configuration..."
 docker compose -f "$COMPOSE_FILE" config > /dev/null
+
+if [ ! -f "infrastructure/nginx/certs/dev.crt" ] || [ ! -f "infrastructure/nginx/certs/dev.key" ]; then
+  echo "Generating local dev TLS certificates..."
+  make cert
+fi
 
 echo "Building and starting stack via make..."
 make
@@ -69,7 +76,6 @@ while true; do
 done
 
 echo "Testing frontend and backend routing through Nginx..."
-curl -fsS --max-time 10 "$APP_URL" > /dev/null
-curl -fsS --max-time 10 "$HEALTH_URL" > /dev/null
+./tests/nginx.sh
 
 echo "Stack E2E check passed."
