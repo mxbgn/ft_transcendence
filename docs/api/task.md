@@ -12,8 +12,11 @@ Authentication follows the contract defined in [Authentication](./auth.md).
 ```json
 {
   "id": 1,
-  "creatorId": 7,
-  "workerId": null,
+  "creator": {
+    "id": 7,
+    "displayName": "Ana"
+  },
+  "worker": null,
   "title": "Fix my website",
   "description": "Fix the navigation menu on mobile devices.",
   "category": "Programming",
@@ -29,33 +32,52 @@ Authentication follows the contract defined in [Authentication](./auth.md).
 
 ### Fields
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | integer | Unique task identifier |
-| `creatorId` | integer | ID of the user who created the task |
-| `workerId` | integer or null | ID of the assigned worker, null until accepted |
-| `title` | string | Short task title |
-| `description` | string | Detailed description of the work |
-| `category` | string | Task category |
-| `bounty` | integer | Reward in virtual credits |
-| `isRemote` | boolean | Whether the task can be performed remotely |
-| `locationText` | string or null | Location of the task, if applicable |
-| `status` | string (enum) | Current task status |
-| `proof` | object or null | Submitted proof, if visible to the current user |
-| `createdAt` | string (ISO 8601) | Task creation timestamp |
-| `updatedAt` | string (ISO 8601) | Last modification timestamp |
+| Field          | Type              | Description                                                     |
+| -------------- | ----------------- | --------------------------------------------------------------- |
+| `id`           | integer           | Unique task identifier                                          |
+| `creator`      | object            | User Summary Object of the task creator                         |
+| `worker`       | object or null    | User Summary Object of the assigned worker, null until accepted |
+| `title`        | string            | Short task title                                                |
+| `description`  | string            | Detailed description of the work                                |
+| `category`     | string            | Task category                                                   |
+| `bounty`       | integer           | Reward in virtual credits                                       |
+| `isRemote`     | boolean           | Whether the task can be performed remotely                      |
+| `locationText` | string or null    | Location of the task, if applicable                             |
+| `status`       | string (enum)     | Current task status                                             |
+| `proof`        | object or null    | Submitted proof, if visible to the current user                 |
+| `createdAt`    | string (ISO 8601) | Task creation timestamp                                         |
+| `updatedAt`    | string (ISO 8601) | Last modification timestamp                                     |
 
 All response fields are always present.
 Nullable fields return `null` when no value exists.
 
+### User Summary Object
+
+| Field         | Type    | Description            |
+| ------------- | ------- | ---------------------- |
+| `id`          | integer | Unique user identifier |
+| `displayName` | string  | User's display name    |
+
+Example:
+
+```json
+{
+  "id": 12,
+  "displayName": "John"
+}
+```
+
+The `creator` and `worker` fields use this object structure.
+The `creator` is always present.
+The `worker` is `null` until a user accepts the task.
 
 ### Proof Object
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `note` | string | Description of completed work |
-| `linkUrl` | string or null | Optional link to completed work |
-| `submittedAt` | string (ISO 8601) | Proof submission timestamp |
+| Field         | Type              | Description                     |
+| ------------- | ----------------- | ------------------------------- |
+| `note`        | string            | Description of completed work   |
+| `linkUrl`     | string or null    | Optional link to completed work |
+| `submittedAt` | string (ISO 8601) | Proof submission timestamp      |
 
 Example after submission:
 
@@ -73,24 +95,24 @@ This rule applies to every Task Object response.
 
 ## Task Statuses
 
-| Status | Description |
-| --- | --- |
-| `OPEN` | Published and available for acceptance |
-| `ASSIGNED` | Accepted by a worker |
+| Status      | Description                              |
+| ----------- | ---------------------------------------- |
+| `OPEN`      | Published and available for acceptance   |
+| `ASSIGNED`  | Accepted by a worker                     |
 | `SUBMITTED` | Worker has submitted proof of completion |
-| `COMPLETED` | Creator has approved the submitted work |
-| `DISPUTED` | Creator has disputed the submitted work |
-| `CANCELLED` | Creator has cancelled the task |
+| `COMPLETED` | Creator has approved the submitted work  |
+| `DISPUTED`  | Creator has disputed the submitted work  |
+| `CANCELLED` | Creator has cancelled the task           |
 
 ### Allowed Transitions
 
-| From | To | Actor | Action |
-| --- | --- | --- | --- |
-| `OPEN` | `ASSIGNED` | Worker | Accept |
-| `OPEN` | `CANCELLED` | Creator | Cancel |
-| `ASSIGNED` | `SUBMITTED` | Assigned worker | Submit proof |
-| `SUBMITTED` | `COMPLETED` | Creator | Approve |
-| `SUBMITTED` | `DISPUTED` | Creator | Dispute |
+| From        | To          | Actor           | Action       |
+| ----------- | ----------- | --------------- | ------------ |
+| `OPEN`      | `ASSIGNED`  | Worker          | Accept       |
+| `OPEN`      | `CANCELLED` | Creator         | Cancel       |
+| `ASSIGNED`  | `SUBMITTED` | Assigned worker | Submit proof |
+| `SUBMITTED` | `COMPLETED` | Creator         | Approve      |
+| `SUBMITTED` | `DISPUTED`  | Creator         | Dispute      |
 
 - Newly created tasks start with `OPEN` status.
 - A creator cannot accept their own task.
@@ -102,18 +124,18 @@ This rule applies to every Task Object response.
 
 ## Endpoints
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| GET | `/api/tasks` | Public | Browse available tasks |
-| GET | `/api/tasks/:id` | Public | Get task details |
-| POST | `/api/tasks` | Authenticated | Create a task |
-| PATCH | `/api/tasks/:id` | Creator | Edit an open task |
-| POST | `/api/tasks/:id/cancel` | Creator | Cancel an open task |
-| POST | `/api/tasks/:id/accept` | Authenticated, except creator | Accept an open task |
-| POST | `/api/tasks/:id/submit` | Assigned worker | Submit proof of completion |
-| POST | `/api/tasks/:id/approve` | Creator | Approve submitted work |
-| POST | `/api/tasks/:id/dispute` | Creator | Dispute submitted work |
-| GET | `/api/me/tasks` | Authenticated | List tasks created or accepted by the current user |
+| Method | Endpoint                 | Access                        | Description                                        |
+| ------ | ------------------------ | ----------------------------- | -------------------------------------------------- |
+| GET    | `/api/tasks`             | Public                        | Browse available tasks                             |
+| GET    | `/api/tasks/:id`         | Public                        | Get task details                                   |
+| POST   | `/api/tasks`             | Authenticated                 | Create a task                                      |
+| PATCH  | `/api/tasks/:id`         | Creator                       | Edit an open task                                  |
+| POST   | `/api/tasks/:id/cancel`  | Creator                       | Cancel an open task                                |
+| POST   | `/api/tasks/:id/accept`  | Authenticated, except creator | Accept an open task                                |
+| POST   | `/api/tasks/:id/submit`  | Assigned worker               | Submit proof of completion                         |
+| POST   | `/api/tasks/:id/approve` | Creator                       | Approve submitted work                             |
+| POST   | `/api/tasks/:id/dispute` | Creator                       | Dispute submitted work                             |
+| GET    | `/api/me/tasks`          | Authenticated                 | List tasks created or accepted by the current user |
 
 ## Create Task
 
@@ -140,17 +162,18 @@ from the creator's available balance.
 
 ### Validation
 
-| Field | Required | Rules |
-| --- | --- | --- |
-| `title` | Yes | String, 3–100 characters |
-| `description` | Yes | Non-empty string |
-| `category` | Yes | Non-empty string |
-| `bounty` | Yes | Positive integer |
-| `isRemote` | Yes | Boolean |
+| Field          | Required    | Rules                                                        |
+| -------------- | ----------- | ------------------------------------------------------------ |
+| `title`        | Yes         | String, 3–100 characters                                     |
+| `description`  | Yes         | Non-empty string                                             |
+| `category`     | Yes         | Non-empty string                                             |
+| `bounty`       | Yes         | Positive integer                                             |
+| `isRemote`     | Yes         | Boolean                                                      |
 | `locationText` | Conditional | Required for on-site tasks, null or omitted for remote tasks |
 
-The backend generates `id`, `creatorId`, `workerId`, `status`,
-`createdAt` and `updatedAt`. The initial `proof` is `null`.
+The backend generates `id`, `status`, `createdAt` and `updatedAt`.
+The `creator` is determined from the authenticated user.
+The initial `worker` and `proof` are `null`.
 
 Task creation and bounty reservation must succeed atomically.
 If either operation fails, neither change is persisted.
@@ -163,11 +186,11 @@ Returns the complete Task Object.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid request body or unknown fields |
-| 401 | Not authenticated |
-| 409 | Insufficient available credits |
+| Status | Reason                                 |
+| ------ | -------------------------------------- |
+| 400    | Invalid request body or unknown fields |
+| 401    | Not authenticated                      |
+| 409    | Insufficient available credits         |
 
 ## List Tasks
 
@@ -177,12 +200,12 @@ Returns a paginated list of available (`OPEN`) tasks.
 
 ### Query Parameters
 
-| Parameter | Type | Required | Default |
-| --- | --- | --- | --- |
-| `page` | integer | No | 1 |
-| `limit` | integer | No | 20 |
-| `category` | string | No | None |
-| `isRemote` | boolean | No | None |
+| Parameter  | Type    | Required | Default |
+| ---------- | ------- | -------- | ------- |
+| `page`     | integer | No       | 1       |
+| `limit`    | integer | No       | 20      |
+| `category` | string  | No       | None    |
+| `isRemote` | boolean | No       | None    |
 
 - `page` must be a positive integer.
 - `limit` must be between 1 and 100.
@@ -213,9 +236,9 @@ before pagination.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid query parameters |
+| Status | Reason                   |
+| ------ | ------------------------ |
+| 400    | Invalid query parameters |
 
 ## Get Task
 
@@ -226,9 +249,9 @@ proof visibility follows the Proof Object rules.
 
 ### Path Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `id` | integer | Unique task identifier |
+| Parameter | Type    | Description            |
+| --------- | ------- | ---------------------- |
+| `id`      | integer | Unique task identifier |
 
 The ID must be a positive integer.
 
@@ -244,10 +267,10 @@ Returns the complete Task Object.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID |
-| 404 | Task not found |
+| Status | Reason          |
+| ------ | --------------- |
+| 400    | Invalid task ID |
+| 404    | Task not found  |
 
 ## Update Task
 
@@ -269,13 +292,13 @@ is `OPEN`.
 
 ### Editable Fields
 
-| Field | Rules |
-| --- | --- |
-| `title` | String, 3–100 characters |
-| `description` | Non-empty string |
-| `category` | Non-empty string |
-| `isRemote` | Boolean |
-| `locationText` | String or null |
+| Field          | Rules                    |
+| -------------- | ------------------------ |
+| `title`        | String, 3–100 characters |
+| `description`  | Non-empty string         |
+| `category`     | Non-empty string         |
+| `isRemote`     | Boolean                  |
+| `locationText` | String or null           |
 
 - All request fields are optional.
 - At least one editable field must be provided.
@@ -293,13 +316,13 @@ Returns the complete updated Task Object.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid ID, request body or non-editable fields |
-| 401 | Not authenticated |
-| 403 | Current user is not the task creator |
-| 404 | Task not found |
-| 409 | Task is no longer OPEN |
+| Status | Reason                                          |
+| ------ | ----------------------------------------------- |
+| 400    | Invalid ID, request body or non-editable fields |
+| 401    | Not authenticated                               |
+| 403    | Current user is not the task creator            |
+| 404    | Task not found                                  |
+| 409    | Task is no longer OPEN                          |
 
 ## Cancel Task
 
@@ -330,13 +353,13 @@ Returns the complete updated Task Object with status `CANCELLED`.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID |
-| 401 | Not authenticated |
-| 403 | Current user is not the task creator |
-| 404 | Task not found |
-| 409 | Task is no longer OPEN |
+| Status | Reason                               |
+| ------ | ------------------------------------ |
+| 400    | Invalid task ID                      |
+| 401    | Not authenticated                    |
+| 403    | Current user is not the task creator |
+| 404    | Task not found                       |
+| 409    | Task is no longer OPEN               |
 
 ## Accept Task
 
@@ -370,17 +393,17 @@ The worker is identified from the authenticated user.
 `200 OK`
 
 Returns the complete updated Task Object with status `ASSIGNED`
-and the assigned user's ID in `workerId`.
+and the assigned user's User Summary Object in `worker`.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID |
-| 401 | Not authenticated |
-| 403 | Creator cannot accept their own task |
-| 404 | Task not found |
-| 409 | Task is no longer OPEN |
+| Status | Reason                               |
+| ------ | ------------------------------------ |
+| 400    | Invalid task ID                      |
+| 401    | Not authenticated                    |
+| 403    | Creator cannot accept their own task |
+| 404    | Task not found                       |
+| 409    | Task is no longer OPEN               |
 
 ## Submit Task
 
@@ -402,10 +425,10 @@ and only while the task status is `ASSIGNED`.
 
 ### Validation
 
-| Field | Required | Rules |
-| --- | --- | --- |
-| `note` | Yes | Non-empty string |
-| `linkUrl` | No | Valid HTTP or HTTPS URL, or null |
+| Field     | Required | Rules                            |
+| --------- | -------- | -------------------------------- |
+| `note`    | Yes      | Non-empty string                 |
+| `linkUrl` | No       | Valid HTTP or HTTPS URL, or null |
 
 ### Behaviour
 
@@ -424,13 +447,13 @@ and the submitted Proof Object.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID or request body |
-| 401 | Not authenticated |
-| 403 | Current user is not the assigned worker |
-| 404 | Task not found |
-| 409 | Task is not ASSIGNED |
+| Status | Reason                                  |
+| ------ | --------------------------------------- |
+| 400    | Invalid task ID or request body         |
+| 401    | Not authenticated                       |
+| 403    | Current user is not the assigned worker |
+| 404    | Task not found                          |
+| 409    | Task is not ASSIGNED                    |
 
 ## Approve Task
 
@@ -461,13 +484,13 @@ Returns the complete updated Task Object with status `COMPLETED`.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID |
-| 401 | Not authenticated |
-| 403 | Current user is not the task creator |
-| 404 | Task not found |
-| 409 | Task is not SUBMITTED |
+| Status | Reason                               |
+| ------ | ------------------------------------ |
+| 400    | Invalid task ID                      |
+| 401    | Not authenticated                    |
+| 403    | Current user is not the task creator |
+| 404    | Task not found                       |
+| 409    | Task is not SUBMITTED                |
 
 ## Dispute Task
 
@@ -498,13 +521,13 @@ Returns the complete updated Task Object with status `DISPUTED`.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Invalid task ID |
-| 401 | Not authenticated |
-| 403 | Current user is not the task creator |
-| 404 | Task not found |
-| 409 | Task is not SUBMITTED |
+| Status | Reason                               |
+| ------ | ------------------------------------ |
+| 400    | Invalid task ID                      |
+| 401    | Not authenticated                    |
+| 403    | Current user is not the task creator |
+| 404    | Task not found                       |
+| 409    | Task is not SUBMITTED                |
 
 ## My Tasks
 
@@ -517,11 +540,11 @@ by the authenticated user.
 
 ### Query Parameters
 
-| Parameter | Type | Required | Default |
-| --- | --- | --- | --- |
-| `role` | `creator` or `worker` | Yes | None |
-| `page` | integer | No | 1 |
-| `limit` | integer | No | 20 |
+| Parameter | Type                  | Required | Default |
+| --------- | --------------------- | -------- | ------- |
+| `role`    | `creator` or `worker` | Yes      | None    |
+| `page`    | integer               | No       | 1       |
+| `limit`   | integer               | No       | 20      |
 
 - `creator` returns tasks created by the current user.
 - `worker` returns tasks assigned to the current user.
@@ -544,7 +567,7 @@ Each item follows the Task Object structure.
 
 ### Errors
 
-| Status | Reason |
-| --- | --- |
-| 400 | Missing role or invalid query parameters |
-| 401 | Not authenticated |
+| Status | Reason                                   |
+| ------ | ---------------------------------------- |
+| 400    | Missing role or invalid query parameters |
+| 401    | Not authenticated                        |
