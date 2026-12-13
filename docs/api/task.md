@@ -165,7 +165,7 @@ from the creator's available balance.
 | Field          | Required    | Rules                                                        |
 | -------------- | ----------- | ------------------------------------------------------------ |
 | `title`        | Yes         | String, 3–100 characters                                     |
-| `description`  | Yes         | Non-empty string                                             |
+| `description`  | Yes         | Non-empty string, maximum 2,000 characters                   |
 | `category`     | Yes         | Non-empty string                                             |
 | `bounty`       | Yes         | Positive integer                                             |
 | `isRemote`     | Yes         | Boolean                                                      |
@@ -292,13 +292,13 @@ is `OPEN`.
 
 ### Editable Fields
 
-| Field          | Rules                    |
-| -------------- | ------------------------ |
-| `title`        | String, 3–100 characters |
-| `description`  | Non-empty string         |
-| `category`     | Non-empty string         |
-| `isRemote`     | Boolean                  |
-| `locationText` | String or null           |
+| Field          | Rules                                      |
+| -------------- | ------------------------------------------ |
+| `title`        | String, 3–100 characters                   |
+| `description`  | Non-empty string, maximum 2,000 characters |
+| `category`     | Non-empty string                           |
+| `isRemote`     | Boolean                                    |
+| `locationText` | String or null                             |
 
 - All request fields are optional.
 - At least one editable field must be provided.
