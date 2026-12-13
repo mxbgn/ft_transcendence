@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './user.entity.js';
-import { UpdateUserRequestDto } from './dto/update-user-request.dto.js';
+import { User } from './user.entity';
+import { UpdateUserRequestDto } from './dto/update-user-request.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User)  //Ask NestJS for the repository associated with User
+    @InjectRepository(User) //Ask NestJS for the repository associated with User
     private readonly userRepository: Repository<User>, //userRepository → Object for accessing the table
   ) {}
 
@@ -19,9 +19,9 @@ export class UsersService {
     firstName?: string;
     lastName?: string;
   }): Promise<User> {
-    const user = this.userRepository.create(input);  //create() creates a new User entity object in memory
-    return this.userRepository.save(user);               //save() sends the data to PostgreSQL through TypeORM
-  }                                                      //The method returns a Promise resolving to the saved user
+    const user = this.userRepository.create(input); //create() creates a new User entity object in memory
+    return this.userRepository.save(user); //save() sends the data to PostgreSQL through TypeORM
+  } //The method returns a Promise resolving to the saved user
 
   //Read
   findAll(): Promise<User[]> {
@@ -60,7 +60,4 @@ export class UsersService {
       throw new NotFoundException(`User ${id} not found`);
     }
   }
-
-
 }
-

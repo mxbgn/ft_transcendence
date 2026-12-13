@@ -1,13 +1,8 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
 
-@Entity('users')            //@Entity()  Defines the database table
+@Entity('users') //@Entity()  Defines the database table
 export class User {
-  @PrimaryGeneratedColumn()      //Generates a unique ID by postgreSQL
+  @PrimaryGeneratedColumn() //Generates a unique ID by postgreSQL
   id: number;
 
   @Column({ unique: true })
@@ -25,7 +20,7 @@ export class User {
   @Column()
   displayName: string;
 
-  @CreateDateColumn({ type: Date })          //Automatically stores creation time
+  @CreateDateColumn({ type: Date }) //Automatically stores creation time
   createdAt: Date;
 
   @Column('int', { array: true, default: '{}' })

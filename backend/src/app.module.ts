@@ -5,7 +5,7 @@ import { AppService } from './app.service';
 import { HelloModule } from './hello/hello.module';
 import { databaseConfig } from './database/database.config';
 import { TasksModule } from './tasks/tasks.module';
-import { User } from './user.entity';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -14,6 +14,7 @@ import { User } from './user.entity';
     }),
     HelloModule,
     TasksModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

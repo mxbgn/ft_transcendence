@@ -52,7 +52,7 @@ export class UsersController {
     return toUserResponse(user);
   }
 
-  @Patch(':id')  //TODO protect with authentication and authorization once JWT is implemented
+  @Patch(':id') //TODO protect with authentication and authorization once JWT is implemented
   @ApiOkResponse({ type: UserResponseDto })
   async updateUser(
     @Param('id', ParseIntPipe) id: number,
@@ -62,7 +62,7 @@ export class UsersController {
     return toUserResponse(user);
   }
 
-  @Delete(':id')  //TODO protect with authentication and authorization once JWT is implemented
+  @Delete(':id') //TODO protect with authentication and authorization once JWT is implemented
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteUser(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.usersService.deleteUser(id);
