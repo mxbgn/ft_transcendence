@@ -93,6 +93,19 @@ Proof is only visible to the task creator and assigned worker.
 For other users, or before submission, `proof` is returned as `null`.
 This rule applies to every Task Object response.
 
+## Task Categories
+
+Categories will be selected from a predefined list shared
+by the frontend and backend.
+
+The same list will be used for task creation, task updates
+and category filtering.
+
+Category values must not exceed 50 characters.
+
+The final list of allowed categories is pending team discussion
+and must be agreed upon before implementing category validation.
+
 ## Task Statuses
 
 | Status      | Description                              |
@@ -166,7 +179,7 @@ from the creator's available balance.
 | -------------- | ----------- | ------------------------------------------------------------ |
 | `title`        | Yes         | String, 3–100 characters                                     |
 | `description`  | Yes         | Non-empty string, maximum 2,000 characters                   |
-| `category`     | Yes         | Non-empty string                                             |
+| `category`     | Yes         | Non-empty string, maximum 50 characters                      |
 | `bounty`       | Yes         | Positive integer                                             |
 | `isRemote`     | Yes         | Boolean                                                      |
 | `locationText` | Conditional | Required for on-site tasks, null or omitted for remote tasks |
@@ -296,7 +309,7 @@ is `OPEN`.
 | -------------- | ------------------------------------------ |
 | `title`        | String, 3–100 characters                   |
 | `description`  | Non-empty string, maximum 2,000 characters |
-| `category`     | Non-empty string                           |
+| `category`     | Non-empty string, maximum 50 characters    |
 | `isRemote`     | Boolean                                    |
 | `locationText` | String or null                             |
 
