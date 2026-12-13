@@ -1,10 +1,8 @@
-import { 
-  Injectable,
-  NotFoundException,
-  } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity.js';
+import { UpdateUserRequestDto } from './dto/update-user-request.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -39,14 +37,18 @@ export class UsersService {
   }
 
   //Update
-  async updateUser(id: number, email: string): Promise<User> {
-    const user = await this.userRepository.findOneBy({ id });
+  async updateUser(id: number, dto: UpdateUserRequestDto): Promise<User> {
+    const user = await this.findById(id);
 
     if (user === null) {
-      throw new NotFoundException();
+      throw new NotFoundException('User not found');
     }
 
-    user.email = email;
+    if (dto.email !== undefined) user.email = dto.email;
+    if (dto.firstName !== undefined) user.firstName = dto.firstName;
+    if (dto.lastName !== undefined) user.lastName = dto.lastName;
+    if (dto.displayName !== undefined) user.displayName = dto.displayName;
+
     return this.userRepository.save(user);
   }
 

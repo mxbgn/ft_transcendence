@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  // Post,
   Delete,
   Get,
   HttpCode,
@@ -11,11 +10,11 @@ import {
   ParseIntPipe,
   Patch,
 } from '@nestjs/common';
-import { User } from './user.entity.js';
-import { UsersService } from './users.service.js';
+import { User } from './user.entity';
+import { UsersService } from './users.service';
 import { ApiOkResponse } from '@nestjs/swagger';
-import { UpdateUserDto } from './dto/update-user-request.dto.js';
-import { UserResponseDto } from './dto/user-response.dto.js';
+import { UpdateUserRequestDto } from './dto/update-user-request.dto';
+import { UserResponseDto } from './dto/user-response.dto';
 
 export function toUserResponse(user: User): UserResponseDto {
   return {
@@ -53,17 +52,17 @@ export class UsersController {
     return toUserResponse(user);
   }
 
-  @Patch(':id')
+  @Patch(':id')  //TODO protect with authentication and authorization once JWT is implemented
   @ApiOkResponse({ type: UserResponseDto })
   async updateUser(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateUserDto,
+    @Body() body: UpdateUserRequestDto,
   ): Promise<UserResponseDto> {
-    const user = await this.usersService.updateUser(id, body.email);
+    const user = await this.usersService.updateUser(id, body);
     return toUserResponse(user);
   }
 
-  @Delete(':id')
+  @Delete(':id')  //TODO protect with authentication and authorization once JWT is implemented
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteUser(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.usersService.deleteUser(id);
