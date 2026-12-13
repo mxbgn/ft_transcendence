@@ -14,7 +14,7 @@ import {
 import { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
 import { ApiOkResponse } from '@nestjs/swagger';
-import { UpdateUserEmailDto } from './dto/update-user-email.dto.js';
+import { UpdateUserDto } from './dto/update-user-request.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 
 export function toUserResponse(user: User): UserResponseDto {
@@ -57,7 +57,7 @@ export class UsersController {
   @ApiOkResponse({ type: UserResponseDto })
   async updateUser(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateUserEmailDto,
+    @Body() body: UpdateUserDto,
   ): Promise<UserResponseDto> {
     const user = await this.usersService.updateUser(id, body.email);
     return toUserResponse(user);
