@@ -41,3 +41,7 @@ export async function me(): Promise<User> {
   if (!currentUser) throw new ApiError(401, 'Unauthorized');
   return currentUser;
 }
+
+export function getCurrentUser() {
+  return currentUser;
+}
