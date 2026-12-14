@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { HelloModule } from './hello/hello.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { databaseConfig } from './database/database.config';
+import { TasksModule } from './tasks/tasks.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { databaseConfig } from './database/database.config';
       useFactory: databaseConfig,
     }),
     HelloModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
