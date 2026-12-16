@@ -22,10 +22,4 @@ export class User {
 
   @CreateDateColumn({ type: Date }) //Automatically stores creation time
   createdAt: Date;
-
-  @Column('int', { array: true, default: '{}' })
-  offeredTaskIds: number[];
-
-  @Column('int', { array: true, default: '{}' })
-  acceptedTaskIds: number[];
 }
