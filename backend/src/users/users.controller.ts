@@ -24,8 +24,6 @@ export function toUserResponse(user: User): UserResponseDto {
     lastName: user.lastName,
     displayName: user.displayName,
     createdAt: user.createdAt,
-    offeredTaskIds: user.offeredTaskIds,
-    acceptedTaskIds: user.acceptedTaskIds,
   };
 }
 
