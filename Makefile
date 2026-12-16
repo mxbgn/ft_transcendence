@@ -22,7 +22,8 @@ logs:
 	docker compose -f compose.yaml logs -f
 
 migration-generate:
-	cd $(BACKEND_DIR) && npm run migration:generate -- $(name)
+	@test -n "$(name)" || (echo "Usage: make migration-generate name=AddWallet"; exit 1)
+	cd $(BACKEND_DIR) && npm run migration:generate -- src/database/migrations/$(name)
 
 migration-run:
 	cd $(BACKEND_DIR) && npm run migration:run
