@@ -1,6 +1,6 @@
 .PHONY: all clean fclean ps logs cert dev-db re
 
-all:
+all: cert
 	docker compose -f compose.yaml up -d --build
 
 clean:

@@ -34,11 +34,6 @@ is_ready() {
 echo "Validating Compose configuration..."
 docker compose -f "$COMPOSE_FILE" config > /dev/null
 
-if [ ! -f "infrastructure/nginx/certs/dev.crt" ] || [ ! -f "infrastructure/nginx/certs/dev.key" ]; then
-  echo "Generating local dev TLS certificates..."
-  make cert
-fi
-
 echo "Building and starting stack via make..."
 make
 
