@@ -221,8 +221,8 @@ Settings come from `.env` (git-ignored); `.env.example` lists every variable. `@
 | Task | Command | Port |
 | --- | --- | --- |
 | Full stack (as the evaluator runs it) | `make` → `https://localhost` | 443 |
-| Database only, for development | `docker compose up db` | 5432 (localhost only, via override file) |
+| Database only, for development | `make dev` (or `docker compose up db`) | 5432 (localhost only, via override file) |
 | Backend with reload | `cd backend && npm run start:dev` | 3000 |
 | Frontend with reload | `cd frontend && npm run dev` | 5173 |
 | Regenerate the API client | `cd frontend && npm run api:generate` | — |
-| Stop / clean | `make down` / `make fclean` | — |
+| Stop / clean | `make clean` / `make fclean` | — |
