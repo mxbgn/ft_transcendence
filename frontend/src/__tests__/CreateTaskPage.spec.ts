@@ -58,6 +58,14 @@ async function settle() {
   await flushPromises();
 }
 
+async function submit(wrapper: VueWrapper) {
+  await wrapper.find('form').trigger('submit');
+  await vi.waitFor(() => {
+    expect(wrapper.find('button[type="submit"]').text()).toBe('Post task');
+  });
+  await flushPromises();
+}
+
 async function fillValidTask(wrapper: VueWrapper) {
   await wrapper.find('input[name="title"]').setValue('Walk my dog');
   await wrapper.find('textarea[name="description"]').setValue('Thirty minutes in the park.');
@@ -73,8 +81,7 @@ describe('CreateTaskPage', () => {
   it('shows errors when submitted empty', async () => {
     const { wrapper } = setup();
 
-    await wrapper.find('form').trigger('submit');
-    await settle();
+    await submit(wrapper);
 
     expect(wrapper.text()).toContain('Title must be at least 3 characters');
     expect(wrapper.text()).toContain('Description is required');
@@ -91,8 +98,7 @@ describe('CreateTaskPage', () => {
 
     expect(wrapper.find('input[name="locationText"]').exists()).toBe(true);
 
-    await wrapper.find('form').trigger('submit');
-    await settle();
+    await submit(wrapper);
 
     expect(wrapper.text()).toContain('Location is required for on-site tasks');
     expect(tasksApi.createTask).not.toHaveBeenCalled();
@@ -104,8 +110,7 @@ describe('CreateTaskPage', () => {
     const { wrapper, replace } = setup();
     await fillValidTask(wrapper);
 
-    await wrapper.find('form').trigger('submit');
-    await settle();
+    await submit(wrapper);
 
     expect(tasksApi.createTask).toHaveBeenCalledWith({
       title: 'Walk my dog',
@@ -126,8 +131,7 @@ describe('CreateTaskPage', () => {
     const { wrapper, replace } = setup();
     await fillValidTask(wrapper);
 
-    await wrapper.find('form').trigger('submit');
-    await settle();
+    await submit(wrapper);
 
     expect(wrapper.find('[role="alert"]').text()).toContain('enough available credits');
     expect(replace).not.toHaveBeenCalled();
