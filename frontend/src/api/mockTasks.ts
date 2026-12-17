@@ -139,5 +139,7 @@ export async function createTask(body: CreateTaskBody): Promise<Task> {
     updatedAt: now,
   };
   tasks.push(task);
+  user.balance.available -= body.bounty;
+  user.balance.held += body.bounty;
   return { ...task };
 }
