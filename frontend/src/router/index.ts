@@ -39,6 +39,12 @@ const router = createRouter({
       meta: { title: 'Terms of Service' },
     },
     {
+      path: '/tasks/new',
+      name: 'task-new',
+      component: () => import('@/pages/CreateTaskPage.vue'),
+      meta: { requiresAuth: true, title: 'Post a task' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/pages/NotFoundPage.vue'),
