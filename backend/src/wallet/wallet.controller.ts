@@ -1,15 +1,5 @@
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Req,
-  UnauthorizedException,
-} from '@nestjs/common';
-import {
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { Controller, Get, NotFoundException, Req, UnauthorizedException } from '@nestjs/common';
+import { ApiNotFoundResponse, ApiOkResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { WalletResponseDto } from './dto/wallet-response.dto';
 import { WalletService } from './wallet.service';
