@@ -7,7 +7,11 @@ import {
   Check,
   CreateDateColumn,
   UpdateDateColumn,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
+
+import { User } from '../users/user.entity';
 
 @Entity('tasks')
 @Check('CHK_task_bounty_positive', '"bounty" > 0')
@@ -49,6 +53,10 @@ export class TaskEntity {
   @Index()
   @Column({ name: 'creator_id', type: 'int' })
   creatorId: number;
+
+  @ManyToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'creator_id' })
+  creator: User;
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
