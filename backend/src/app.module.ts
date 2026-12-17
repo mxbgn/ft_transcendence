@@ -6,6 +6,7 @@ import { HelloModule } from './hello/hello.module';
 import { databaseConfig } from './database/database.config';
 import { TasksModule } from './tasks/tasks.module';
 import { UsersModule } from './users/users.module';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { UsersModule } from './users/users.module';
     HelloModule,
     TasksModule,
     UsersModule,
+    WalletModule,
   ],
   controllers: [AppController],
   providers: [AppService],
