@@ -18,10 +18,4 @@ export class UserResponseDto {
 
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
-
-  @ApiProperty({ type: [Number] })
-  offeredTaskIds!: number[];
-
-  @ApiProperty({ type: [Number] })
-  acceptedTaskIds!: number[];
 }

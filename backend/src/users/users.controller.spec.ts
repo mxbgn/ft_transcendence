@@ -18,8 +18,6 @@ describe('UsersController', () => {
     lastName: null,
     displayName: 'Alex',
     createdAt: new Date('2026-01-01T00:00:00Z'),
-    offeredTaskIds: [1, 2],
-    acceptedTaskIds: [3],
   };
   const user = { ...profile, passwordHash: 'test-hash' };
 
