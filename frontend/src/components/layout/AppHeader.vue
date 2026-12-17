@@ -35,23 +35,28 @@ async function onLogout() {
         <Button variant="ghost" as-child><RouterLink to="/login">Log in</RouterLink></Button>
         <Button as-child><RouterLink to="/register">Sign up</RouterLink></Button>
       </div>
-      <DropdownMenu v-else>
-        <DropdownMenuTrigger as-child>
-          <Button variant="ghost" size="icon" class="rounded-full" aria-label="Account menu">
-            <Avatar>
-              <AvatarFallback>{{ initials }}</AvatarFallback>
-            </Avatar>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent class="w-56" align="end">
-          <DropdownMenuLabel>
-            <p class="font-medium">{{ auth.user.displayName }}</p>
-            <p class="text-xs text-muted-foreground">{{ auth.user.balance.available }} credits</p>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem @select="onLogout">Log out</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div v-else class="flex items-center gap-2">
+        <Button as-child>
+          <RouterLink to="/tasks/new">Post a task</RouterLink>
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button variant="ghost" size="icon" class="rounded-full" aria-label="Account menu">
+              <Avatar>
+                <AvatarFallback>{{ initials }}</AvatarFallback>
+              </Avatar>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent class="w-56" align="end">
+            <DropdownMenuLabel>
+              <p class="font-medium">{{ auth.user.displayName }}</p>
+              <p class="text-xs text-muted-foreground">{{ auth.user.balance.available }} credits</p>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem @select="onLogout">Log out</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </nav>
   </header>
 </template>

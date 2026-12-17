@@ -225,4 +225,8 @@ Settings come from `.env` (git-ignored); `.env.example` lists every variable. `@
 | Backend with reload | `cd backend && npm run start:dev` | 3000 |
 | Frontend with reload | `cd frontend && npm run dev` | 5173 |
 | Regenerate the API client | `cd frontend && npm run api:generate` | — |
+| Generate a database migration | `make migration-generate name=AddWallet` | — |
+| Apply pending migrations | `make migration-run` | — |
+| Revert the last migration | `make migration-revert` | — |
+| Show migration status	`make migration-show` | — |
 | Stop / clean | `make down` / `make fclean` | — |

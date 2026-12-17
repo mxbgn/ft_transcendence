@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TASK_CATEGORIES } from './categories';
 
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
@@ -23,5 +24,36 @@ export const registerSchema = z.object({
     .max(20, 'Display name must be at most 20 characters'),
 });
 
+export const createTaskSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3, 'Title must be at least 3 characters')
+      .max(100, 'Title is too long'),
+    description: z
+      .string()
+      .trim()
+      .min(1, 'Description is required')
+      .max(2000, 'Description is too long'),
+    category: z.enum(TASK_CATEGORIES, { message: 'Please choose a category' }),
+    bounty: z.coerce
+      .number({ message: 'Bounty is required' })
+      .int('Bounty must be a whole number')
+      .positive('Bounty must be greater than 0'),
+    isRemote: z.boolean(),
+    locationText: z.string().trim().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isRemote && !data.locationText) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['locationText'],
+        message: 'Location is required for on-site tasks',
+      });
+    }
+  });
+
 export type LoginForm = z.infer<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
+export type CreateTaskForm = z.infer<typeof createTaskSchema>;

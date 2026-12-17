@@ -39,7 +39,7 @@ export async function logout(): Promise<void> {
 export async function me(): Promise<User> {
   await wait(100);
   if (!currentUser) throw new ApiError(401, 'Unauthorized');
-  return currentUser;
+  return { ...currentUser, balance: { ...currentUser.balance } };
 }
 
 export function getCurrentUser() {
