@@ -89,7 +89,7 @@ ft_transcendence/
 │   ├── src/tasks/                # backend dev 2 (same layout + entities/)
 │   ├── src/wallet/               # backend dev 2 (same layout + entities/)
 │   ├── src/common/               # config, error filter, shared pipes
-│   ├── src/migrations/           # TypeORM migrations, in order (backend dev 1)
+│   ├── src/database/migrations/           # TypeORM migrations, in order (backend dev 1)
 │   ├── openapi.json              # exported Swagger description, committed with every API change
 │   └── Dockerfile
 ├── infrastructure/
@@ -194,7 +194,7 @@ Task states: `OPEN` → `ASSIGNED` → `SUBMITTED` → `COMPLETED` or `DISPUTED`
 
 Credits (escrow): publish moves the bounty from the creator's `available` to `held` (RESERVE); approve moves it from the creator's `held` to the worker's `available` (RELEASE + RECEIVE); cancel moves it back (REFUND). Each step is one transaction with ledger rows.
 
-Migrations live in `backend/src/migrations/` and run at startup (`migrationsRun: true`, `synchronize: false`). Pull `develop` before generating one, one migration per pull request, never edit a merged migration.
+Migrations live in `backend/src/database/migrations/` and run at startup (`migrationsRun: true`, `synchronize: false`). Pull `develop` before generating one, one migration per pull request, never edit a merged migration.
 
 ## Concurrency
 
@@ -226,3 +226,7 @@ Settings come from `.env` (git-ignored); `.env.example` lists every variable. `@
 | Frontend with reload | `cd frontend && npm run dev` | 5173 |
 | Regenerate the API client | `cd frontend && npm run api:generate` | — |
 | Stop / clean | `make clean` / `make fclean` | — |
+| Generate a database migration | `make migration-generate name=AddWallet` | — |
+| Apply pending migrations | `make migration-run` | — |
+| Revert the last migration | `make migration-revert` | — |
+| Show migration status	`make migration-show` | — |
