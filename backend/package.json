@@ -11,7 +11,7 @@
     "migration:run": "npm run build && DB_HOST=127.0.0.1 typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "npm run build && DB_HOST=127.0.0.1 typeorm migration:revert -d dist/database/data-source.js",
     "migration:show": "npm run build && DB_HOST=127.0.0.1 typeorm migration:show -d dist/database/data-source.js",
-    "openapi:generate": "npm run build && DB_HOST=127.0.0.1 node dist/generate-openapi.js",
+    "openapi:generate": "npm run build && DB_HOST=127.0.0.1 DB_MIGRATIONS_RUN=false node dist/generate-openapi.js",
     "deploy": "nest deploy",
     "start": "nest start",
     "start:dev": "DB_HOST=127.0.0.1 nest start --watch",
