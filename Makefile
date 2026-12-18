@@ -1,16 +1,12 @@
-.PHONY: all up down clean fclean ps logs migration-generate migration-run migration-revert migration-show
+.PHONY: all clean fclean ps logs cert dev re migration-generate migration-run migration-revert migration-show
 
 BACKEND_DIR = backend
 
-all: up
-
-up:
+all: cert
 	docker compose -f compose.yaml up -d --build
 
-down:
+clean:
 	docker compose down
-
-clean: down
 
 fclean:
 	docker compose down -v --remove-orphans
@@ -20,6 +16,14 @@ ps:
 
 logs:
 	docker compose -f compose.yaml logs -f
+
+cert:
+	./infrastructure/nginx/generate-dev-cert.sh
+
+dev:
+	docker compose up db
+
+re: fclean all
 
 migration-generate:
 	@test -n "$(name)" || (echo "Usage: make migration-generate name=AddWallet"; exit 1)
