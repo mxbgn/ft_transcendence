@@ -1,4 +1,5 @@
-import { Check, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { User } from '../users/user.entity';
 
 // PostgreSQL INTEGER is a signed 32-bit value.
 const MAX_BALANCE = 2_147_483_647;
@@ -10,9 +11,14 @@ export class Wallet {
   @PrimaryGeneratedColumn('uuid', { name: 'wallet_id' })
   private walletId?: string;
 
-  // TODO: add the foreign key to User once its entity/schema is agreed.
-  @Column('uuid', { name: 'user_id', unique: true })
-  private userId!: string;
+  @Column('int', { name: 'user_id' })
+  private userId!: number;
+
+  // The owning one-to-one relation enforces a unique user_id and a foreign key.
+  // The relation is not loaded by default.
+  @OneToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'user_id', referencedColumnName: 'id' })
+  user?: User;
 
   @Column('integer', { name: 'available_balance', default: 0 })
   private availableBalance = 0;
@@ -21,7 +27,7 @@ export class Wallet {
   private lockedBalance = 0;
 
   // TypeORM also constructs entities without arguments when loading them.
-  constructor(userId?: string) {
+  constructor(userId?: number) {
     if (userId !== undefined) {
       this.userId = userId;
     }
@@ -31,7 +37,7 @@ export class Wallet {
     return this.walletId; // undefined until persisted
   }
 
-  getUserId(): string {
+  getUserId(): number {
     return this.userId;
   }
 
