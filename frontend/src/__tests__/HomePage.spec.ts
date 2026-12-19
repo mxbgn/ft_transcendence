@@ -10,8 +10,8 @@ vi.mock('@/api/mockTasks');
 
 const task: Task = {
   id: 1,
-  creatorId: 2,
-  workerId: null,
+  creator: { id: 2, displayName: 'Bob' },
+  worker: null,
   title: 'Fix my website',
   description: 'Fix the navigation menu on mobile devices.',
   category: 'Programming',

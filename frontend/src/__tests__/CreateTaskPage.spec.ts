@@ -23,8 +23,8 @@ const user: User = {
 
 const created: Task = {
   id: 6,
-  creatorId: 7,
-  workerId: null,
+  creator: { id: 7, displayName: 'Ana' },
+  worker: null,
   title: 'Walk my dog',
   description: 'Thirty minutes in the park.',
   category: 'Pets',

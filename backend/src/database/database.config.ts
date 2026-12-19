@@ -1,6 +1,7 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { loadEnvFile } from 'node:process';
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export function databaseConfig(): TypeOrmModuleOptions {
   if (existsSync('../.env')) {
@@ -30,5 +31,7 @@ export function databaseConfig(): TypeOrmModuleOptions {
     database: process.env.DB_NAME,
     autoLoadEntities: true,
     synchronize: false,
+    migrations: [join(__dirname, 'migrations/*.js')],
+    migrationsTableName: 'migrations',
   };
 }
