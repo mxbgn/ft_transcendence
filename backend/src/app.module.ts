@@ -11,7 +11,10 @@ import { WalletModule } from './wallet/wallet.module';
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
-      useFactory: databaseConfig,
+      useFactory: () => ({
+        ...databaseConfig(),
+        migrationsRun: process.env.DB_MIGRATIONS_RUN !== 'false',
+      }),
     }),
     HelloModule,
     TasksModule,

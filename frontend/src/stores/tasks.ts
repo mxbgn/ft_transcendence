@@ -2,7 +2,13 @@ import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { ApiError } from '@/api/client';
 import * as api from '@/api/mockTasks';
-import type { CreateTaskBody, ListTasksQuery, Task } from '@/api/types';
+import type {
+  CreateTaskBody,
+  ListTasksQuery,
+  SubmitTaskBody,
+  Task,
+  UpdateTaskBody,
+} from '@/api/types';
 
 function messageOf(err: unknown) {
   return err instanceof ApiError ? err.message : 'Something went wrong';
@@ -51,5 +57,59 @@ export const useTasksStore = defineStore('tasks', () => {
     return task;
   }
 
-  return { tasks, total, page, current, loading, error, fetchTasks, fetchTask, createTask };
+  function applyUpdate(task: Task) {
+    current.value = task;
+    const index = tasks.value.findIndex((t) => t.id === task.id);
+    if (index !== -1) {
+      if (task.status === 'OPEN') {
+        tasks.value[index] = task;
+      } else {
+        tasks.value.splice(index, 1);
+        total.value--;
+      }
+    }
+    return task;
+  }
+
+  async function acceptTask(id: number) {
+    return applyUpdate(await api.acceptTask(id));
+  }
+
+  async function submitTask(id: number, body: SubmitTaskBody) {
+    return applyUpdate(await api.submitTask(id, body));
+  }
+
+  async function approveTask(id: number) {
+    return applyUpdate(await api.approveTask(id));
+  }
+
+  async function disputeTask(id: number) {
+    return applyUpdate(await api.disputeTask(id));
+  }
+
+  async function cancelTask(id: number) {
+    return applyUpdate(await api.cancelTask(id));
+  }
+
+  async function updateTask(id: number, body: UpdateTaskBody) {
+    return applyUpdate(await api.updateTask(id, body));
+  }
+
+  return {
+    tasks,
+    total,
+    page,
+    current,
+    loading,
+    error,
+    fetchTasks,
+    fetchTask,
+    createTask,
+    acceptTask,
+    submitTask,
+    approveTask,
+    disputeTask,
+    cancelTask,
+    updateTask,
+  };
 });
