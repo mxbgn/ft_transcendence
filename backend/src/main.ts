@@ -1,19 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { setupSwagger } from './swagger.config';
-import { ValidationPipe } from '@nestjs/common';
+import { setupValidation } from './validation.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
 
+  setupValidation(app);
   setupSwagger(app);
 
   await app.listen(process.env.PORT ?? 3000);
