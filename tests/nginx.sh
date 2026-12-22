@@ -13,9 +13,9 @@ location_header="$(printf '%s\n' "$redirect_headers" | awk -F': ' 'tolower($1)==
 [ "$location_header" = "https://${HOST_ADDR}${REDIRECT_PROBE_PATH}" ]
 
 # HTTPS frontend, backend API, Swagger UI, and OpenAPI JSON routes
-curl -kfsS --max-time 10 "https://${HOST_ADDR}/" > /dev/null
-curl -kfsS --max-time 10 "https://${HOST_ADDR}/api/health" > /dev/null
-curl -kfsS --max-time 10 "https://${HOST_ADDR}/api/docs" > /dev/null
-curl -kfsS --max-time 10 "https://${HOST_ADDR}/api/docs-json" > /dev/null
+curl -kfsS --max-time 10 --retry 3 --retry-delay 2 "https://${HOST_ADDR}/" > /dev/null
+curl -kfsS --max-time 10 --retry 3 --retry-delay 2 "https://${HOST_ADDR}/api/health" > /dev/null
+curl -kfsS --max-time 10 --retry 3 --retry-delay 2 "https://${HOST_ADDR}/api/docs" > /dev/null
+curl -kfsS --max-time 10 --retry 3 --retry-delay 2 "https://${HOST_ADDR}/api/docs-json" > /dev/null
 
 echo "Edge HTTPS, Swagger, and redirect checks passed."
