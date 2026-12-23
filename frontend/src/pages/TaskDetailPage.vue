@@ -1,11 +1,23 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useTasksStore } from '@/stores/tasks';
+import { useAuthStore } from '@/stores/auth';
+import { ApiError } from '@/api/client';
 import type { TaskStatus } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useAuthStore } from '@/stores/auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 const route = useRoute();
 const tasks = useTasksStore();
@@ -64,6 +76,58 @@ const showLoginToAccept = computed(() => status.value === 'OPEN' && !isLoggedIn.
 const canCancel = computed(() => status.value === 'OPEN' && isCreator.value);
 const canSubmit = computed(() => status.value === 'ASSIGNED' && isWorker.value);
 const canReview = computed(() => status.value === 'SUBMITTED' && isCreator.value);
+
+const busy = ref(false);
+const actionMessage = ref('');
+const actionError = ref<string | null>(null);
+
+const hasActions = computed(
+  () =>
+    canAccept.value ||
+    showLoginToAccept.value ||
+    canCancel.value ||
+    canSubmit.value ||
+    canReview.value,
+);
+
+const loginLink = computed(() => ({ name: 'login', query: { redirect: route.fullPath } }));
+
+async function runAction(action: () => Promise<unknown>, success: string, refreshBalance = false) {
+  busy.value = true;
+  actionMessage.value = '';
+  actionError.value = null;
+  try {
+    await action();
+    actionMessage.value = success;
+    if (refreshBalance) await auth.fetchMe();
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 409) {
+      actionError.value = 'This task changed in the meantime. It has been reloaded.';
+      await tasks.fetchTask(id.value);
+    } else if (err instanceof ApiError && err.status === 403) {
+      actionError.value = 'You are not allowed to do this.';
+    } else {
+      actionError.value = 'Something went wrong. Please try again.';
+    }
+  } finally {
+    busy.value = false;
+  }
+}
+
+const onAccept = () => runAction(() => tasks.acceptTask(id.value), 'You accepted this task.');
+const onCancel = () =>
+  runAction(
+    () => tasks.cancelTask(id.value),
+    'Task cancelled. The bounty is back in your balance.',
+    true,
+  );
+const onApprove = () =>
+  runAction(
+    () => tasks.approveTask(id.value),
+    'Work approved. The bounty was paid to the worker.',
+    true,
+  );
+const onDispute = () => runAction(() => tasks.disputeTask(id.value), 'Work disputed.');
 </script>
 
 <template>
@@ -82,7 +146,6 @@ const canReview = computed(() => status.value === 'SUBMITTED' && isCreator.value
     </template>
 
     <article v-else-if="tasks.current" class="flex flex-col gap-6">
-	  <pre class="text-xs">{{ { isCreator, isWorker, canAccept, canCancel, canSubmit, canReview } }}</pre>
       <header class="flex flex-col gap-3">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <h1 class="text-2xl font-bold">{{ tasks.current.title }}</h1>
@@ -98,6 +161,90 @@ const canReview = computed(() => status.value === 'SUBMITTED' && isCreator.value
         </div>
         <p class="text-2xl font-semibold">{{ tasks.current.bounty }} credits</p>
       </header>
+
+      <div>
+        <p role="status" class="text-sm text-green-700 dark:text-green-400">{{ actionMessage }}</p>
+        <p v-if="actionError" role="alert" class="text-sm text-destructive">{{ actionError }}</p>
+      </div>
+
+      <section
+        v-if="hasActions"
+        aria-labelledby="actions-heading"
+        class="flex flex-col gap-3 rounded-lg border p-4"
+      >
+        <h2 id="actions-heading" class="text-lg font-semibold">Actions</h2>
+        <div class="flex flex-wrap gap-2">
+          <Button v-if="canAccept" :disabled="busy" @click="onAccept">
+            {{ busy ? 'Accepting…' : 'Accept task' }}
+          </Button>
+
+          <Button v-if="showLoginToAccept" as-child>
+            <RouterLink :to="loginLink">Log in to accept</RouterLink>
+          </Button>
+
+          <AlertDialog v-if="canCancel">
+            <AlertDialogTrigger as-child>
+              <Button variant="outline" :disabled="busy">Cancel task</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Cancel this task?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  The task will be closed and the {{ tasks.current.bounty }} credits go back to your
+                  available balance. This can't be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep task</AlertDialogCancel>
+                <AlertDialogAction @click="onCancel">Cancel task</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <template v-if="canReview">
+            <AlertDialog>
+              <AlertDialogTrigger as-child>
+                <Button :disabled="busy">Approve</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Approve this work?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {{ tasks.current.worker?.displayName }} will receive the
+                    {{ tasks.current.bounty }} credits. This can't be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Not yet</AlertDialogCancel>
+                  <AlertDialogAction @click="onApprove">Approve</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger as-child>
+                <Button variant="destructive" :disabled="busy">Dispute</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Dispute this work?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The credits stay held and the task is marked as disputed. This can't be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Go back</AlertDialogCancel>
+                  <AlertDialogAction @click="onDispute">Dispute</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </template>
+
+          <p v-if="canSubmit" class="text-sm text-muted-foreground">
+            Submit-proof form comes in piece 6.
+          </p>
+        </div>
+      </section>
 
       <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
         <dt class="text-muted-foreground">Posted by</dt>
