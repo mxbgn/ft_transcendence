@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useTasksStore } from '@/stores/tasks';
 import { useAuthStore } from '@/stores/auth';
 import { ApiError } from '@/api/client';
-import type { TaskStatus } from '@/api/types';
+import type { SubmitTaskBody, TaskStatus } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import SubmitProofForm from '@/components/tasks/SubmitProofForm.vue';
 
 const route = useRoute();
 const tasks = useTasksStore();
@@ -64,12 +65,8 @@ const proofLink = computed(() => {
 
 const status = computed(() => tasks.current?.status);
 const isLoggedIn = computed(() => auth.user !== null);
-const isCreator = computed(
-  () => auth.user !== null && tasks.current?.creator.id === auth.user.id,
-);
-const isWorker = computed(
-  () => auth.user !== null && tasks.current?.worker?.id === auth.user.id,
-);
+const isCreator = computed(() => auth.user !== null && tasks.current?.creator.id === auth.user.id);
+const isWorker = computed(() => auth.user !== null && tasks.current?.worker?.id === auth.user.id);
 
 const canAccept = computed(() => status.value === 'OPEN' && isLoggedIn.value && !isCreator.value);
 const showLoginToAccept = computed(() => status.value === 'OPEN' && !isLoggedIn.value);
@@ -128,6 +125,11 @@ const onApprove = () =>
     true,
   );
 const onDispute = () => runAction(() => tasks.disputeTask(id.value), 'Work disputed.');
+const onSubmitProof = (body: SubmitTaskBody) =>
+  runAction(
+    () => tasks.submitTask(id.value, body),
+    'Proof submitted. Waiting for the creator to review it.',
+  );
 </script>
 
 <template>
@@ -239,11 +241,8 @@ const onDispute = () => runAction(() => tasks.disputeTask(id.value), 'Work dispu
               </AlertDialogContent>
             </AlertDialog>
           </template>
-
-          <p v-if="canSubmit" class="text-sm text-muted-foreground">
-            Submit-proof form comes in piece 6.
-          </p>
         </div>
+        <SubmitProofForm v-if="canSubmit" :busy="busy" @submit="onSubmitProof" />
       </section>
 
       <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
@@ -266,7 +265,11 @@ const onDispute = () => runAction(() => tasks.disputeTask(id.value), 'Work dispu
         <p class="whitespace-pre-line">{{ tasks.current.description }}</p>
       </section>
 
-      <section v-if="tasks.current.proof" aria-labelledby="proof-heading" class="rounded-lg border p-4">
+      <section
+        v-if="tasks.current.proof"
+        aria-labelledby="proof-heading"
+        class="rounded-lg border p-4"
+      >
         <h2 id="proof-heading" class="mb-2 text-lg font-semibold">Proof of completion</h2>
         <p class="whitespace-pre-line">{{ tasks.current.proof.note }}</p>
         <a
