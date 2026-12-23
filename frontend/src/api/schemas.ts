@@ -57,3 +57,16 @@ export const createTaskSchema = z
 export type LoginForm = z.infer<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
 export type CreateTaskForm = z.infer<typeof createTaskSchema>;
+
+export const submitProofSchema = z.object({
+  note: z.string().trim().min(1, 'Describe what you did'),
+  linkUrl: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || /^https?:\/\/\S+$/i.test(value), {
+      message: 'Enter a link starting with http:// or https://',
+    })
+    .optional(),
+});
+
+export type SubmitProofForm = z.infer<typeof submitProofSchema>;
