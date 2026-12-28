@@ -184,7 +184,7 @@ Shape rules are written once in the backend DTOs and reach the frontend as gener
 | --- | --- | --- |
 | users | id, email, password_hash, display_name, avatar_file_id (nullable, Phase 2 FK) | `UNIQUE(email)` |
 | refresh_tokens | id, user_id, token_hash, expires_at, revoked_at | `UNIQUE(token_hash)` |
-| wallets | user_id, available, held | `CHECK(available >= 0)`, `CHECK(held >= 0)` |
+| wallets | user_id, available_balance, locked_balance | `CHECK(available_balance >= 0)`, `CHECK(locked_balance >= 0)` |
 | ledger_entries | id, wallet_id, task_id, type, amount, idempotency_key | `UNIQUE(idempotency_key)`, insert-only |
 | tasks | id, creator_id, title, description, category, bounty, is_remote, status, escrow_status | `CHECK(bounty > 0)` |
 | task_assignments | id, task_id, worker_id | `UNIQUE(task_id)` |
