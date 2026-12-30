@@ -48,14 +48,9 @@ export class HealthController {
         entry: {
           status: typeof raw.status === 'string' ? raw.status : 'unknown',
           timestamp: typeof raw.timestamp === 'string' ? raw.timestamp : null,
-          file:
-            typeof raw.file === 'string'
-              ? raw.file.split('/').pop() ?? null
-              : null,
-          size_bytes:
-            typeof raw.size_bytes === 'number' ? raw.size_bytes : null,
-          duration_ms:
-            typeof raw.duration_ms === 'number' ? raw.duration_ms : null,
+          file: typeof raw.file === 'string' ? (raw.file.split('/').pop() ?? null) : null,
+          size_bytes: typeof raw.size_bytes === 'number' ? raw.size_bytes : null,
+          duration_ms: typeof raw.duration_ms === 'number' ? raw.duration_ms : null,
         },
       };
     } catch {

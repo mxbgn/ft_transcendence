@@ -8,7 +8,13 @@ export function databaseConfig(): TypeOrmModuleOptions {
     loadEnvFile('../.env');
   }
 
-  const requiredVariables = ['POSTGRES_HOST', 'POSTGRES_PORT', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
+  const requiredVariables = [
+    'POSTGRES_HOST',
+    'POSTGRES_PORT',
+    'POSTGRES_USER',
+    'POSTGRES_PASSWORD',
+    'POSTGRES_DB',
+  ];
 
   for (const variable of requiredVariables) {
     if (!process.env[variable]?.trim()) {

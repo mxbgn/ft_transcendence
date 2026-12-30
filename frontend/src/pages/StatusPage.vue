@@ -46,9 +46,7 @@ onMounted(async () => {
 });
 
 const apiOperational = computed(() => health.value?.status === 'ok');
-const dbOperational = computed(
-  () => health.value?.details?.database?.status === 'up',
-);
+const dbOperational = computed(() => health.value?.details?.database?.status === 'up');
 
 const formatUptime = (seconds: number | null | undefined) => {
   if (typeof seconds !== 'number' || Number.isNaN(seconds) || seconds < 0) {
