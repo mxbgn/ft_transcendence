@@ -45,6 +45,11 @@ const router = createRouter({
       meta: { requiresAuth: true, title: 'Post a task' },
     },
     {
+      path: '/status',
+      name: 'status',
+      component: () => import('../pages/StatusPage.vue'),
+    },
+    {
       path: '/tasks/:id',
       name: 'task',
       component: () => import('@/pages/TaskDetailPage.vue'),
