@@ -1,4 +1,4 @@
-.PHONY: all clean fclean ps logs cert dev re migration-generate migration-run migration-revert migration-show backups verify-restore
+.PHONY: all clean fclean ps logs cert dev re migration-generate migration-run migration-revert migration-show backups restore
 
 BACKEND_DIR = backend
 BACKUP_CONTAINER = ft_transcendence_backup
