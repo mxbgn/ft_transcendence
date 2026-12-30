@@ -7,6 +7,7 @@ import { databaseConfig } from './database/database.config';
 import { TasksModule } from './tasks/tasks.module';
 import { UsersModule } from './users/users.module';
 import { HealthModule } from './health/health.module';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { HealthModule } from './health/health.module';
     TasksModule,
     UsersModule,
     HealthModule,
+    WalletModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -30,10 +30,15 @@ export interface Proof {
   submittedAt: string;
 }
 
+export interface TaskUser {
+  id: number;
+  displayName: string;
+}
+
 export interface Task {
   id: number;
-  creatorId: number;
-  workerId: number | null;
+  creator: TaskUser;
+  worker: TaskUser | null;
   title: string;
   description: string;
   category: string;
@@ -67,4 +72,17 @@ export interface ListTasksQuery {
   limit?: number;
   category?: string;
   isRemote?: boolean;
+}
+
+export interface SubmitTaskBody {
+  note: string;
+  linkUrl?: string | null;
+}
+
+export interface UpdateTaskBody {
+  title?: string;
+  description?: string;
+  category?: string;
+  isRemote?: boolean;
+  locationText?: string | null;
 }

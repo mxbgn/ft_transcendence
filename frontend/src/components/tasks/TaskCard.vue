@@ -36,7 +36,8 @@ const createdAt = computed(() =>
     </CardContent>
     <CardFooter>
       <p class="text-sm text-muted-foreground">
-        Posted <time :datetime="task.createdAt">{{ createdAt }}</time>
+        Posted <time :datetime="task.createdAt">{{ createdAt }}</time> by
+        {{ task.creator.displayName }}
       </p>
     </CardFooter>
   </Card>

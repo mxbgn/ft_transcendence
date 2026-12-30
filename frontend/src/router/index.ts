@@ -50,6 +50,12 @@ const router = createRouter({
       component: () => import('../pages/StatusPage.vue'),
     },
     {
+      path: '/tasks/:id',
+      name: 'task',
+      component: () => import('@/pages/TaskDetailPage.vue'),
+      meta: { title: 'Task' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/pages/NotFoundPage.vue'),
