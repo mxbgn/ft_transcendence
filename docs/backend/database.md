@@ -36,11 +36,11 @@ The backend connects to the PostgreSQL container through the locally exposed dat
 
 | Variable            | Description                                                                                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `DB_HOST`           | Database hostname                                                                                          |
-| `DB_PORT`           | PostgreSQL port                                                                                            |
-| `DB_USER`           | Database username                                                                                          |
-| `DB_PASSWORD`       | Database password                                                                                          |
-| `DB_NAME`           | Database name                                                                                              |
+| `POSTGRES_HOST`     | Database hostname                                                                                          |
+| `POSTGRES_PORT`     | PostgreSQL port                                                                                            |
+| `POSTGRES_USER`     | Database username                                                                                          |
+| `POSTGRES_PASSWORD` | Database password                                                                                          |
+| `POSTGRES_DB`       | Database name                                                                                              |
 | `DB_MIGRATIONS_RUN` | Optional. Set to `false` to disable automatic migrations during NestJS initialization. Enabled by default. |
 
 The database configuration validates all required variables before establishing a connection.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useTasksStore } from '@/stores/tasks';
 import TaskCard from '@/components/tasks/TaskCard.vue';
 
@@ -12,7 +13,15 @@ onMounted(() => {
 
 <template>
   <section aria-labelledby="tasks-heading" :aria-busy="tasks.loading">
-    <h1 id="tasks-heading" class="mb-6 text-2xl font-bold">Tasks</h1>
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <h1 id="tasks-heading" class="text-2xl font-bold">Tasks</h1>
+      <RouterLink
+        to="/status"
+        class="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        System status
+      </RouterLink>
+    </div>
 
     <p v-if="tasks.loading" class="text-muted-foreground">Loading tasks…</p>
 
